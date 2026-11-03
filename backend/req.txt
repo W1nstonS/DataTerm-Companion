@@ -1,0 +1,7 @@
+fastapi[all]
+pydantic-settings
+sqlalchemy[asyncio]
+asyncpg
+alembic
+passlib[bcrypt]
+bcrypt==4.3.0
