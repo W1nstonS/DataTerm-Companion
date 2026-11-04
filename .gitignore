@@ -29,7 +29,6 @@ yarn-error.log*
 
 
 venv
-alembic
 .env
 __pycache__
 alembic.ini

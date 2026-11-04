@@ -16,27 +16,37 @@ services:
       retries: 5
       start_period: 10s
 
+  redis:
+    image: redis:7-alpine
+    container_name: cyberpunk_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   backend:
     build: ./backend
     ports:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql+asyncpg://cyberpunk:nightcity@db:5432/cyberpunk_db
+      REDIS_URL: redis://redis:6379/0
       DEBUG: "true"
-      WATCHFILES_FORCE_POLLING: "true"   # ключ к работе на Windows
+      WATCHFILES_FORCE_POLLING: "true"
+      SECRET_KEY: замени-на-длинную-случайную-строку
     depends_on:
       db:
         condition: service_healthy
-    # volumes удалены, больше не используется bind mount
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     develop:
       watch:
-        - action: sync
-          path: ./backend
-          target: /app
-          ignore:
-            - __pycache__/
-            - "*.pyc"
-            - .venv/
         - action: rebuild
           path: ./backend/req.txt
 

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
-from app.apps.accounts.router import router as accounts_router
+from app.apps.accounts.api import router as accounts_router
 
-app = FastAPI(title="Cyberpunk 2020 Companion")
+app = FastAPI(title="Cyberpunk 2020 Companion 2")
 
 app.include_router(accounts_router)
 
