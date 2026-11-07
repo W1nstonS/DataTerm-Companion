@@ -11,6 +11,10 @@ from app.core.security import (
     create_refresh_token,
     hash_token,
 )
+from app.apps.accounts.models import (
+    CharacterProfile, CharacterSkill, CharacterStat,
+    SkillReference, StatReference,
+)
 
 
 async def issue_token_pair(db: AsyncSession, user: User) -> dict:
@@ -120,3 +124,70 @@ async def get_cached_user_count(
     ) or 0
     await redis.setex(cache_key, 30, total)
     return total
+
+async def get_or_create_profile(db: AsyncSession, user_id: int) -> CharacterProfile:
+    profile = await db.scalar(
+        select(CharacterProfile).where(CharacterProfile.user_id == user_id)
+    )
+    if profile is None:
+        profile = CharacterProfile(user_id=user_id)
+        db.add(profile)
+        await db.commit()
+        await db.refresh(profile)
+    return profile
+
+
+async def set_profile_skills(
+    db: AsyncSession, profile: CharacterProfile, skills: list[dict]
+) -> None:
+    """Заменяет все навыки профиля. skills = [{"skill_id": 1, "level": 5}]"""
+    # Удаляем старые
+    existing = await db.scalars(
+        select(CharacterSkill).where(CharacterSkill.profile_id == profile.id)
+    )
+    for row in existing:
+        await db.delete(row)
+
+    # Валидируем skill_id и вставляем
+    if skills:
+        ids = [s["skill_id"] for s in skills]
+        found = await db.scalars(select(SkillReference.id).where(SkillReference.id.in_(ids)))
+        found_ids = set(found)
+        missing = set(ids) - found_ids
+        if missing:
+            raise ValueError(f"Unknown skill ids: {missing}")
+
+        for s in skills:
+            db.add(CharacterSkill(
+                profile_id=profile.id,
+                skill_id=s["skill_id"],
+                level=s["level"],
+            ))
+    await db.commit()
+
+
+async def set_profile_stats(
+    db: AsyncSession, profile: CharacterProfile, stats: list[dict]
+) -> None:
+    """Заменяет все статы профиля. stats = [{"stat_id": 1, "value": 5}]"""
+    existing = await db.scalars(
+        select(CharacterStat).where(CharacterStat.profile_id == profile.id)
+    )
+    for row in existing:
+        await db.delete(row)
+
+    if stats:
+        ids = [s["stat_id"] for s in stats]
+        found = await db.scalars(select(StatReference.id).where(StatReference.id.in_(ids)))
+        found_ids = set(found)
+        missing = set(ids) - found_ids
+        if missing:
+            raise ValueError(f"Unknown stat ids: {missing}")
+
+        for s in stats:
+            db.add(CharacterStat(
+                profile_id=profile.id,
+                stat_id=s["stat_id"],
+                value=s["value"],
+            ))
+    await db.commit()

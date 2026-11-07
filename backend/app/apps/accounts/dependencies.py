@@ -88,3 +88,14 @@ def require_read_permission(target_role: UserRole):
         return current_user
 
     return checker
+
+async def require_cop_or_gm(
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> User:
+    role = UserRole(current_user.role)
+    if role not in (UserRole.COP, UserRole.GAME_MASTER):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Cop can access police dossiers",
+        )
+    return current_user

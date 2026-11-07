@@ -9,6 +9,7 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./init-pg_trgm.sql:/docker-entrypoint-initdb.d/init-pg_trgm.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cyberpunk -d cyberpunk_db"]
       interval: 5s
@@ -36,7 +37,7 @@ services:
       REDIS_URL: redis://redis:6379/0
       DEBUG: "true"
       WATCHFILES_FORCE_POLLING: "true"
-      SECRET_KEY: замени-на-длинную-случайную-строку
+      SECRET_KEY: AWYTDFtavKUYkuVWUFDYkwudayg72163UYGDiYFDG@TGDWU7igubaJ
     depends_on:
       db:
         condition: service_healthy
@@ -44,7 +45,7 @@ services:
         condition: service_healthy
     volumes:
       - ./backend:/app
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    command: sh -c "alembic upgrade head && python -m scripts.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     develop:
       watch:
         - action: rebuild

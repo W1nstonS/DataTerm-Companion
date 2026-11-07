@@ -11,6 +11,7 @@ from app.core.config import settings
 from app.db.base import Base
 # ВАЖНО: Импортируй модели, чтобы Alembic их увидел
 from app.apps.accounts.models import User 
+from app.apps.accounts import models
 
 config = context.config
 if config.config_file_name is not None:

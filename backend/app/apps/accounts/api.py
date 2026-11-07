@@ -8,13 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.apps.accounts import service
 from app.apps.accounts.dependencies import get_current_user, require_admin
-from app.apps.accounts.models import User
+from app.apps.accounts.models import CharacterProfile, CharacterSkill, CharacterStat, PoliceDossier, SkillReference, StatReference, User
 from app.apps.accounts.permissions import CREATE_PERMISSIONS, READ_PERMISSIONS
 from app.apps.accounts.roles import UserRole
 from app.apps.accounts.schemas import (
     CursorPaginatedUsers,
     LoginRequest,
     RefreshRequest,
+    SkillRead,
+    StatRead,
     TokenPair,
     UserCreate,
     UserRead,
@@ -23,6 +25,13 @@ from app.apps.accounts.service import blacklist_token, revoke_token
 from app.core.security import decode_token, hash_password, verify_password
 from app.db.redis import get_redis
 from app.db.session import get_db
+
+from app.apps.accounts.dependencies import require_cop_or_gm
+from app.apps.accounts.schemas import (
+    CharacterProfileRead, CharacterProfileUpdate,
+    PoliceDossierPublicRead, PoliceDossierFullRead, 
+    PoliceDossierUpdate, PoliceDossierUnlock
+)
 
 router = APIRouter(prefix="/accounts", tags=["Choombas accounts"])
 
@@ -37,27 +46,6 @@ async def ping():
 @router.get("/me", response_model=UserRead)
 async def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
-
-
-# @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-# async def register_user(
-#     payload: UserCreate,
-#     db: AsyncSession = Depends(get_db),
-# ) -> User:
-#     existing = await db.scalar(select(User).where(User.email == payload.email))
-#     if existing is not None:
-#         raise HTTPException(
-#             status_code=status.HTTP_409_CONFLICT,
-#             detail="User with this email already exists",
-#         )
-#     user = User(
-#         email=payload.email,
-#         hashed_password=hash_password(payload.password),
-#     )
-#     db.add(user)
-#     await db.commit()
-#     await db.refresh(user)
-#     return user
 
 
 @router.post("/login", response_model=TokenPair)
@@ -270,3 +258,187 @@ async def delete_user(
         raise HTTPException(status_code=404, detail="User not found")
     await db.delete(user)
     await db.commit()
+
+# --- Character Profile (CRUD) ---
+@router.get("/users/{user_id}/profile", response_model=CharacterProfileRead)
+async def get_character_profile(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    profile = await db.scalar(
+        select(CharacterProfile).where(CharacterProfile.user_id == user_id)
+    )
+    if not profile:
+        raise HTTPException(404, "Profile not found")
+
+    skills_rows = await db.execute(
+        select(CharacterSkill, SkillReference)
+        .join(SkillReference, SkillReference.id == CharacterSkill.skill_id)
+        .where(CharacterSkill.profile_id == profile.id)
+    )
+    stats_rows = await db.execute(
+        select(CharacterStat, StatReference)
+        .join(StatReference, StatReference.id == CharacterStat.stat_id)
+        .where(CharacterStat.profile_id == profile.id)
+    )
+
+    return CharacterProfileRead(
+        display_name=profile.display_name,
+        address=profile.address,
+        skills=[
+            SkillRead(
+                skill_id=cs.skill_id,
+                name=ref.name,
+                display_name=ref.display_name,
+                category=ref.category,
+                level=cs.level,
+            )
+            for cs, ref in skills_rows
+        ],
+        stats=[
+            StatRead(
+                stat_id=cs.stat_id,
+                name=ref.name,
+                display_name=ref.display_name,
+                value=cs.value,
+            )
+            for cs, ref in stats_rows
+        ],
+    )
+
+@router.patch("/users/{user_id}/profile", response_model=CharacterProfileRead)
+async def update_character_profile(
+    user_id: int,
+    payload: CharacterProfileUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.id != user_id and UserRole(current_user.role) != UserRole.GAME_MASTER:
+        raise HTTPException(403, "You can only edit your own profile")
+
+    profile = await service.get_or_create_profile(db, user_id)
+
+    if payload.display_name is not None:
+        profile.display_name = payload.display_name
+    if payload.address is not None:
+        profile.address = payload.address
+
+    if payload.skills is not None:
+        try:
+            await service.set_profile_skills(
+                db, profile, [s.model_dump() for s in payload.skills]
+            )
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    if payload.stats is not None:
+        try:
+            await service.set_profile_stats(
+                db, profile, [s.model_dump() for s in payload.stats]
+            )
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    await db.commit()
+    # Перечитываем и возвращаем через тот же get_character_profile
+    return await get_character_profile(user_id, db, current_user)
+
+
+# --- Police Dossier ---
+@router.get("/users/{user_id}/dossier", response_model=PoliceDossierPublicRead)
+async def get_dossier_public(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_cop_or_gm),
+):
+    # Владелец не может читать свое досье
+    if current_user.id == user_id:
+        raise HTTPException(403, "You cannot view your own dossier")
+    
+    dossier = await db.scalar(
+        select(PoliceDossier).where(PoliceDossier.user_id == user_id)
+    )
+    if not dossier:
+        raise HTTPException(404, "Dossier not found")
+    return dossier
+
+@router.post("/users/{user_id}/dossier/unlock", response_model=PoliceDossierFullRead)
+async def unlock_dossier(
+    user_id: int,
+    payload: PoliceDossierUnlock,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_cop_or_gm),
+):
+    # Владелец не может читать свое досье
+    if current_user.id == user_id:
+        raise HTTPException(403, "You cannot view your own dossier")
+    
+    dossier = await db.scalar(
+        select(PoliceDossier).where(PoliceDossier.user_id == user_id)
+    )
+    if not dossier:
+        raise HTTPException(404, "Dossier not found")
+    
+    # GM видит всё без кода. Коп должен ввести правильный код.
+    if UserRole(current_user.role) != UserRole.GAME_MASTER:
+        if not dossier.secret_code or payload.code != dossier.secret_code:
+            raise HTTPException(403, "Invalid secret code")
+    
+    return dossier
+
+@router.patch("/users/{user_id}/dossier", response_model=PoliceDossierFullRead)
+async def update_dossier(
+    user_id: int,
+    payload: PoliceDossierUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_cop_or_gm),
+):
+    # Только GM может менять secret_notes и secret_code. Копы могут менять только public_notes.
+    actor_role = UserRole(current_user.role)
+    if actor_role != (UserRole.GAME_MASTER or UserRole.COP):
+        if payload.secret_notes is not None or payload.secret_code is not None:
+            raise HTTPException(403, "Only Cop with privileges can modify secret fields")
+    
+    dossier = await db.scalar(
+        select(PoliceDossier).where(PoliceDossier.user_id == user_id)
+    )
+    if not dossier:
+        dossier = PoliceDossier(user_id=user_id)
+        db.add(dossier)
+    
+    update_data = payload.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(dossier, field, value)
+    
+    await db.commit()
+    await db.refresh(dossier)
+    return dossier
+
+@router.get("/references/skills")
+async def list_skill_references(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = await db.scalars(select(SkillReference).order_by(SkillReference.category, SkillReference.name))
+    return [
+        {
+            "id": r.id,
+            "name": r.name,
+            "display_name": r.display_name,
+            "category": r.category,
+            "is_role_ability": r.is_role_ability,
+        }
+        for r in rows
+    ]
+
+@router.get("/references/stats")
+async def list_stat_references(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = await db.scalars(select(StatReference).order_by(StatReference.sort_order))
+    return [
+        {"id": r.id, "name": r.name, "display_name": r.display_name}
+        for r in rows
+    ]
