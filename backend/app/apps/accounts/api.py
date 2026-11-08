@@ -14,6 +14,7 @@ from app.apps.accounts.roles import UserRole
 from app.apps.accounts.schemas import (
     CursorPaginatedUsers,
     LoginRequest,
+    PasswordChangeRequest,
     RefreshRequest,
     SkillRead,
     StatRead,
@@ -131,6 +132,27 @@ async def create_user(
     await db.refresh(user)
     return user
 
+
+@router.patch("/users/{user_id}/password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_user_password(
+    user_id: int,
+    payload: PasswordChangeRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.id != user_id and UserRole(current_user.role) != UserRole.GAME_MASTER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only change your own password",
+        )
+
+    target = await db.get(User, user_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    target.hashed_password = hash_password(payload.new_password)
+    await service.revoke_all_user_tokens(db, user_id)
+    await db.commit()
 
 @router.get("/users", response_model=CursorPaginatedUsers)
 async def list_users(
@@ -259,7 +281,6 @@ async def delete_user(
     await db.delete(user)
     await db.commit()
 
-# --- Character Profile (CRUD) ---
 @router.get("/users/{user_id}/profile", response_model=CharacterProfileRead)
 async def get_character_profile(
     user_id: int,
@@ -341,18 +362,14 @@ async def update_character_profile(
             raise HTTPException(400, str(e))
 
     await db.commit()
-    # Перечитываем и возвращаем через тот же get_character_profile
     return await get_character_profile(user_id, db, current_user)
 
-
-# --- Police Dossier ---
 @router.get("/users/{user_id}/dossier", response_model=PoliceDossierPublicRead)
 async def get_dossier_public(
     user_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_cop_or_gm),
 ):
-    # Владелец не может читать свое досье
     if current_user.id == user_id:
         raise HTTPException(403, "You cannot view your own dossier")
     
@@ -370,7 +387,6 @@ async def unlock_dossier(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_cop_or_gm),
 ):
-    # Владелец не может читать свое досье
     if current_user.id == user_id:
         raise HTTPException(403, "You cannot view your own dossier")
     
@@ -380,7 +396,6 @@ async def unlock_dossier(
     if not dossier:
         raise HTTPException(404, "Dossier not found")
     
-    # GM видит всё без кода. Коп должен ввести правильный код.
     if UserRole(current_user.role) != UserRole.GAME_MASTER:
         if not dossier.secret_code or payload.code != dossier.secret_code:
             raise HTTPException(403, "Invalid secret code")
@@ -394,7 +409,6 @@ async def update_dossier(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_cop_or_gm),
 ):
-    # Только GM может менять secret_notes и secret_code. Копы могут менять только public_notes.
     actor_role = UserRole(current_user.role)
     if actor_role != (UserRole.GAME_MASTER or UserRole.COP):
         if payload.secret_notes is not None or payload.secret_code is not None:

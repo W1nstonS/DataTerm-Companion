@@ -14,7 +14,6 @@ STATS = [
 
 # (name, display_name, category, is_role_ability)
 SKILLS = [
-    # Role Abilities
     ("authority", "Authority", "role_ability", True),
     ("charismatic_leadership", "Charismatic Leadership", "role_ability", True),
     ("combat_sense", "Combat Sense", "role_ability", True),
@@ -26,23 +25,19 @@ SKILLS = [
     ("resources", "Resources", "role_ability", True),
     ("streetdeal", "Streetdeal", "role_ability", True),
 
-    # Attractiveness
     ("personal_grooming", "Personal Grooming", "attractiveness", False),
     ("wardrobe_style", "Wardrobe & Style", "attractiveness", False),
 
-    # Body
     ("endurance", "Endurance", "body", False),
     ("strength_feat", "Strength Feat", "body", False),
     ("swimming", "Swimming", "body", False),
 
-    # Cool
     ("interrogation", "Interrogation", "cool", False),
     ("intimidate", "Intimidate", "cool", False),
     ("oratory", "Oratory", "cool", False),
     ("resist_torture_drugs", "Resist Torture/Drugs", "cool", False),
     ("streetwise", "Streetwise", "cool", False),
 
-    # Empathy
     ("human_perception", "Human Perception", "empathy", False),
     ("interview", "Interview", "empathy", False),
     ("leadership", "Leadership", "empathy", False),
@@ -51,7 +46,6 @@ SKILLS = [
     ("persuasion_deception", "Persuasion & Deception", "empathy", False),
     ("perform", "Perform", "empathy", False),
 
-    # Intelligence
     ("accounting", "Accounting", "intelligence", False),
     ("anthropology", "Anthropology", "intelligence", False),
     ("awareness_observation", "Awareness/Notice", "intelligence", False),
@@ -78,7 +72,6 @@ SKILLS = [
     ("wilderness_survival", "Wilderness Survival", "intelligence", False),
     ("zoology", "Zoology", "intelligence", False),
 
-    # Reflexes
     ("archery", "Archery", "reflexes", False),
     ("athletics", "Athletics", "reflexes", False),
     ("brawling", "Brawling", "reflexes", False),
@@ -100,7 +93,6 @@ SKILLS = [
     ("stealth", "Stealth", "reflexes", False),
     ("submachine_gun", "Submachinegun", "reflexes", False),
 
-    # Tech
     ("aero_tech", "Aero Tech", "tech", False),
     ("vectored_thrust_tech", "Vectored Thrust Tech", "tech", False),
     ("basic_tech", "Basic Tech", "tech", False),

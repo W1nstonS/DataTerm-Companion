@@ -6,12 +6,11 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 
-# Импортируем твои настройки и Base
 from app.core.config import settings
 from app.db.base import Base
-# ВАЖНО: Импортируй модели, чтобы Alembic их увидел
 from app.apps.accounts.models import User 
 from app.apps.accounts import models
+from app.apps.interfaces import models
 
 config = context.config
 if config.config_file_name is not None:
@@ -34,7 +33,6 @@ def run_migrations_online() -> None:
     asyncio.run(run_async_migrations())
 
 if context.is_offline_mode():
-    # ... (оффлайн режим можно оставить стандартным)
     pass
 else:
     run_migrations_online()

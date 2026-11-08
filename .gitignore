@@ -32,3 +32,5 @@ venv
 .env
 __pycache__
 alembic.ini
+private.pem
+public.pem

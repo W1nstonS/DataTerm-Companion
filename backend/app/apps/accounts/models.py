@@ -52,7 +52,6 @@ class CharacterProfile(Base):
     display_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     address: Mapped[str | None] = mapped_column(String(500), nullable=True)
     
-    # Статы и навыки как JSONB (словарь и список)
     stats: Mapped[dict] = mapped_column(
         MutableDict.as_mutable(JSONB), default=dict, server_default="{}"
     )
@@ -70,12 +69,9 @@ class PoliceDossier(Base):
         ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True
     )
     
-    # Часть 1: видят все копы и GM (но не владелец)
     public_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     
-    # Часть 2: видят только копы с кодом, и GM
     secret_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    # Код для доступа к secret_notes (храним как есть, это не пароль пользователя)
     secret_code: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="police_dossier")
@@ -122,7 +118,7 @@ class CharacterSkill(Base):
     __tablename__ = "character_skills"
     profile_id: Mapped[int] = mapped_column(ForeignKey("character_profiles.id", ondelete="CASCADE"), primary_key=True)
     skill_id: Mapped[int] = mapped_column(ForeignKey("skill_references.id"), primary_key=True)
-    level: Mapped[int] = mapped_column(Integer, default=0) # 0-10
+    level: Mapped[int] = mapped_column(Integer, default=0)
     
     skill: Mapped["SkillReference"] = relationship()
 
@@ -130,6 +126,6 @@ class CharacterStat(Base):
     __tablename__ = "character_stats"
     profile_id: Mapped[int] = mapped_column(ForeignKey("character_profiles.id", ondelete="CASCADE"), primary_key=True)
     stat_id: Mapped[int] = mapped_column(ForeignKey("stat_references.id"), primary_key=True)
-    value: Mapped[int] = mapped_column(Integer, default=1) # 1-10
+    value: Mapped[int] = mapped_column(Integer, default=1)
     
     stat: Mapped["StatReference"] = relationship()

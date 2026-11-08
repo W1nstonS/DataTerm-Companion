@@ -11,12 +11,6 @@ class UserCreate(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     role: UserRole
 
-
-# class UserCreateByAdmin(BaseModel):
-#     email: EmailStr
-#     password: str = Field(min_length=8, max_length=128)
-    
-
 class UserRead(BaseModel):
     id: int
     email: EmailStr
@@ -48,7 +42,6 @@ class CursorPaginatedUsers(BaseModel):
     has_more: bool
     total: int
 
-# --- Character Profile ---
 class CharacterProfileBase(BaseModel):
     display_name: str | None = None
     address: str | None = None
@@ -59,7 +52,6 @@ class CharacterProfileBase(BaseModel):
 class CharacterProfileRead(CharacterProfileBase):
     pass
 
-# --- Police Dossier ---
 class PoliceDossierPublicRead(BaseModel):
     """То, что видит любой коп и GM (без секретной части)."""
     public_notes: str | None = None
@@ -74,7 +66,6 @@ class PoliceDossierUpdate(BaseModel):
     secret_notes: str | None = None
     secret_code: str | None = None
 
-# Схема для запроса кода
 class PoliceDossierUnlock(BaseModel):
     code: str
 
@@ -112,3 +103,6 @@ class CharacterProfileRead(BaseModel):
     stats: list[StatRead]
 
     model_config = ConfigDict(from_attributes=True)
+
+class PasswordChangeRequest(BaseModel):
+    new_password: str = Field(min_length=8, max_length=128)

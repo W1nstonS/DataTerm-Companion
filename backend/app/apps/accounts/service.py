@@ -141,14 +141,12 @@ async def set_profile_skills(
     db: AsyncSession, profile: CharacterProfile, skills: list[dict]
 ) -> None:
     """Заменяет все навыки профиля. skills = [{"skill_id": 1, "level": 5}]"""
-    # Удаляем старые
     existing = await db.scalars(
         select(CharacterSkill).where(CharacterSkill.profile_id == profile.id)
     )
     for row in existing:
         await db.delete(row)
 
-    # Валидируем skill_id и вставляем
     if skills:
         ids = [s["skill_id"] for s in skills]
         found = await db.scalars(select(SkillReference.id).where(SkillReference.id.in_(ids)))

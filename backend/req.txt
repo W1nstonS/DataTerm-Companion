@@ -6,3 +6,6 @@ alembic
 bcrypt
 python-jose[cryptography]
 redis[hiredis]
+cryptography
+python-multipart
+Pillow

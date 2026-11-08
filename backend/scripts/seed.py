@@ -6,7 +6,6 @@ from app.apps.accounts.seed_data import SKILLS, STATS
 
 async def seed():
     async with async_session_factory() as db:
-        # Проверяем, пустая ли таблица статов
         count = await db.scalar(select(func.count()).select_from(StatReference))
         if count == 0:
             for s in STATS:

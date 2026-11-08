@@ -50,6 +50,11 @@ services:
       watch:
         - action: rebuild
           path: ./backend/req.txt
+        - action: sync+exec
+          path: ./backend/alembic/versions
+          target: /app/alembic/versions
+          exec:
+            command: alembic upgrade head
 
 volumes:
   postgres_data:

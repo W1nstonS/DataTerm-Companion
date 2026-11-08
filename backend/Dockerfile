@@ -15,7 +15,6 @@ RUN pip install --no-cache-dir --user -r req.txt
 FROM python:3.12-slim-bookworm
 WORKDIR /app
 
-# Вот здесь upgrade имеет смысл — это финальный образ
 RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \

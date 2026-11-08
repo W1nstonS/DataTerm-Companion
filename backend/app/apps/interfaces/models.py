@@ -1,0 +1,35 @@
+from sqlalchemy import ForeignKey
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.mutable import MutableDict
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from app.db.base import Base
+from app.apps.accounts.models import User
+from datetime import datetime
+from sqlalchemy import String, Integer, LargeBinary, func
+
+
+
+class EncryptedFile(Base):
+    __tablename__ = "encrypted_files"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    original_name: Mapped[str] = mapped_column(String(255))
+    stored_name: Mapped[str] = mapped_column(String(255), unique=True)
+    mime_type: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    difficulty: Mapped[int] = mapped_column(Integer)
+    encrypted_key: Mapped[bytes] = mapped_column(LargeBinary)
+    nonce: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+class InterfaceSlot(Base):
+    __tablename__ = "interface_slots"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True
+    )
+    payload: Mapped[dict] = mapped_column(
+        MutableDict.as_mutable(JSONB), default=dict, server_default="{}"
+    )
+
+    user: Mapped["User"] = relationship()
