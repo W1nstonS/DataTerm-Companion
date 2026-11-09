@@ -1,8 +1,9 @@
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.apps.accounts.dependencies import get_current_user, require_admin
 from app.apps.accounts.models import User
-from app.apps.interfaces.schemas import InterfaceSlotRead, InterfaceSlotUpdate
+from app.apps.interfaces.schemas import InterfaceSlotRead, InterfaceSlotUpdate, MiniSiteCreate, MiniSiteListItem, MiniSiteRead, MiniSiteUpdate
 from app.db.session import get_db
 import os
 from typing import Annotated
@@ -11,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from fastapi.responses import Response
 
 from app.apps.interfaces import crypto, noise, service
-from app.apps.interfaces.models import EncryptedFile
+from app.apps.interfaces.models import EncryptedFile, MiniSite
 from app.apps.interfaces.schemas import DecryptRequest, FileUploadResponse
 
 router = APIRouter(prefix="/interfaces", tags=["Interfaces"])
@@ -170,3 +171,118 @@ async def decrypt_as_gm(
             "Content-Disposition": f'attachment; filename="{record.original_name}"'
         },
     )
+
+def make_slug(address: str) -> str:
+    import re
+    return re.sub(r"[^a-zA-Z0-9\-]+", "-", address).strip("-").lower()
+
+
+@router.get("/sites", response_model=list[MiniSiteListItem])
+async def list_sites(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Список сайтов. Доступно игрокам и GM."""
+    rows = await db.scalars(select(MiniSite).order_by(MiniSite.address))
+    return list(rows)
+
+
+@router.get("/sites/{slug}", response_model=MiniSiteRead)
+async def get_site(
+    slug: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Один сайт по slug. Доступно игрокам и GM."""
+    site = await db.scalar(select(MiniSite).where(MiniSite.slug == slug))
+    if site is None:
+        raise HTTPException(404, "Site not found")
+    return site
+
+
+@router.post(
+    "/sites",
+    response_model=MiniSiteRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
+)
+async def create_site(
+    payload: MiniSiteCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Только GM создаёт сайт."""
+    slug = make_slug(payload.address)
+    existing = await db.scalar(
+        select(MiniSite).where(
+            (MiniSite.address == payload.address) | (MiniSite.slug == slug)
+        )
+    )
+    if existing:
+        raise HTTPException(409, "Site with this address already exists")
+
+    site = MiniSite(
+        address=payload.address,
+        slug=slug,
+        title=payload.title,
+        content_md=payload.content_md,
+    )
+    db.add(site)
+    await db.commit()
+    await db.refresh(site)
+    return site
+
+
+@router.patch(
+    "/sites/{slug}",
+    response_model=MiniSiteRead,
+    dependencies=[Depends(require_admin)],
+)
+async def update_site(
+    slug: str,
+    payload: MiniSiteUpdate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Только GM обновляет сайт."""
+    site = await db.scalar(select(MiniSite).where(MiniSite.slug == slug))
+    if site is None:
+        raise HTTPException(404, "Site not found")
+
+    if payload.address is not None and payload.address != site.address:
+        new_slug = make_slug(payload.address)
+        conflict = await db.scalar(
+            select(MiniSite).where(
+                (MiniSite.address == payload.address)
+                | (MiniSite.slug == new_slug),
+                MiniSite.id != site.id,
+            )
+        )
+        if conflict:
+            raise HTTPException(409, "Address already taken")
+        site.address = payload.address
+        site.slug = new_slug
+
+    if payload.title is not None:
+        site.title = payload.title
+    if payload.content_md is not None:
+        site.content_md = payload.content_md
+
+    await db.commit()
+    await db.refresh(site)
+    return site
+
+
+@router.delete(
+    "/sites/{slug}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_admin)],
+)
+async def delete_site(
+    slug: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """Только GM удаляет сайт."""
+    site = await db.scalar(select(MiniSite).where(MiniSite.slug == slug))
+    if site is None:
+        raise HTTPException(404, "Site not found")
+    await db.delete(site)
+    await db.commit()

@@ -55,6 +55,28 @@ services:
           target: /app/alembic/versions
           exec:
             command: alembic upgrade head
+  omnivoice:
+    image: diogod2r/omnivoice-fastapi:latest   # latest = GPU (CUDA)
+    ports:
+      - "8880:8880"
+    volumes:
+      - omnivoice_models:/app/models
+    environment:
+      - DEVICE=cuda:0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8880/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s  # первый запуск качает модель ~4GB
 
 volumes:
   postgres_data:
+  omnivoice_models:  # добавь в конец

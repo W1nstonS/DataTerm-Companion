@@ -33,6 +33,8 @@ from app.apps.accounts.schemas import (
     PoliceDossierPublicRead, PoliceDossierFullRead, 
     PoliceDossierUpdate, PoliceDossierUnlock
 )
+from fastapi import UploadFile, File, Form
+from app.apps.messages.voice import create_voice_profile
 
 router = APIRouter(prefix="/accounts", tags=["Choombas accounts"])
 
@@ -47,6 +49,18 @@ async def ping():
 @router.get("/me", response_model=UserRead)
 async def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+@router.post("/me/voice-reference")
+async def upload_voice_reference(
+    ref_audio: Annotated[UploadFile, File()],
+    name: str = Form("my-voice"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    profile_id = await create_voice_profile(ref_audio, name)
+    current_user.voice_profile_id = profile_id
+    await db.commit()
+    return {"voice_profile_id": profile_id}
 
 
 @router.post("/login", response_model=TokenPair)

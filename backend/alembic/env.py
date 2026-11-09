@@ -11,6 +11,7 @@ from app.db.base import Base
 from app.apps.accounts.models import User 
 from app.apps.accounts import models
 from app.apps.interfaces import models
+from app.apps.messages import models
 
 config = context.config
 if config.config_file_name is not None:

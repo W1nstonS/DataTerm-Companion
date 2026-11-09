@@ -19,3 +19,33 @@ class InterfaceSlotRead(BaseModel):
 
 class InterfaceSlotUpdate(BaseModel):
     payload: dict[str, Any]
+
+class MiniSiteCreate(BaseModel):
+    address: str
+    title: str
+    content_md: str = ""
+
+
+class MiniSiteUpdate(BaseModel):
+    address: str | None = None
+    title: str | None = None
+    content_md: str | None = None
+
+
+class MiniSiteRead(BaseModel):
+    id: int
+    address: str
+    slug: str
+    title: str
+    content_md: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class MiniSiteListItem(BaseModel):
+    id: int
+    address: str
+    slug: str
+    title: str
+
+    model_config = ConfigDict(from_attributes=True)

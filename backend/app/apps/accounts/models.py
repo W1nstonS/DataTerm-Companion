@@ -20,6 +20,7 @@ class User(Base):
         String(50), default=UserRole.NOBODY, server_default=UserRole.NOBODY
     )
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    voice_profile_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
