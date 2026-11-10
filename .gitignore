@@ -28,6 +28,14 @@ yarn-debug.log*
 yarn-error.log*
 
 
+node_modules/
+dist/
+tmp/
+out-tsc/
+.angular/cache/
+npm-debug.log
+yarn-error.log
+
 venv
 .env
 __pycache__

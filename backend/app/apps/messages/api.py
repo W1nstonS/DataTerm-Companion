@@ -22,7 +22,7 @@ from app.apps.messages.schemas import (
     StartConversationRequest,
 )
 from app.db.session import get_db
-from backend.app.apps.messages.voice import generate_speech
+from app.apps.messages.voice import generate_speech
 
 router = APIRouter(prefix="/messages", tags=["Messages"])
 

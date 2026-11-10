@@ -55,6 +55,20 @@ services:
           target: /app/alembic/versions
           exec:
             command: alembic upgrade head
+    
+  frontend:
+    image: node:22-alpine
+    container_name: cyberpunk_frontend
+    working_dir: /app
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+      # Анонимный volume для node_modules, чтобы локальные файлы не перетирали установленные пакеты
+      - /app/node_modules
+    command: sh -c "npm install && npx ng serve --host 0.0.0.0 --port 4200 --poll 2000 --proxy-config proxy.conf.json"
+    depends_on:
+      - backend
   omnivoice:
     image: diogod2r/omnivoice-fastapi:latest   # latest = GPU (CUDA)
     ports:
