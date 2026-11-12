@@ -4,12 +4,24 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 
 
 class StartConversationRequest(BaseModel):
-    """Игрок начинает диалог, зная email собеседника."""
     email: EmailStr
     text: str
 
 
 class SendMessageRequest(BaseModel):
+    text: str
+    generate_voice: bool = False
+
+
+class GMSendMessageRequest(BaseModel):
+    as_user_id: int
+    text: str
+    generate_voice: bool = False
+
+
+class GMStartConversationRequest(BaseModel):
+    as_user_id: int
+    target_email: EmailStr
     text: str
     generate_voice: bool = False
 
@@ -33,6 +45,15 @@ class ConversationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ConversationListItem(BaseModel):
+    id: int
+    peer_id: int
+    peer_email: str
+    peer_display_name: str | None
+    last_message_text: str | None
+    last_message_at: datetime
+
+
 class ConversationDetail(BaseModel):
     id: int
     peer_id: int
@@ -40,22 +61,7 @@ class ConversationDetail(BaseModel):
     peer_display_name: str | None
     messages: list[MessageRead]
 
-class GMSendMessageRequest(BaseModel):
-    as_user_id: int
-    text: str
-    generate_voice: bool = False
 
-class GMStartConversationRequest(BaseModel):
-    as_user_id: int
-    target_email: EmailStr
-    text: str
-    generate_voice: bool = False
-
-
-class ConversationListItem(BaseModel):
-    id: int
-    peer_id: int          # id собеседника (не текущего пользователя)
-    peer_email: str       # email собеседника, чтобы показать в списке
-    peer_display_name: str | None  # display_name из CharacterProfile, если есть
-    last_message_text: str | None
-    last_message_at: datetime
+class WsTicketResponse(BaseModel):
+    ticket: str
+    expires_in: int

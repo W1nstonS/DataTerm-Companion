@@ -9,7 +9,6 @@ async def get_or_create_conversation(
     db: AsyncSession, user_a_id: int, user_b_id: int
 ) -> Conversation:
     """Возвращает диалог между двумя пользователями или создаёт его."""
-    # Сортируем id, чтобы unique-индекс работал независимо от порядка
     u1, u2 = sorted([user_a_id, user_b_id])
     conv = await db.scalar(
         select(Conversation).where(

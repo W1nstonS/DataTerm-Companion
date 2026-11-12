@@ -1,0 +1,30 @@
+<div class="flex min-h-screen items-center justify-center bg-gray-900">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="w-full max-w-sm space-y-4 rounded bg-gray-800 p-6">
+    <h2 class="text-xl font-bold text-white">{{ 'LOGIN.TITLE' | translate }}</h2>
+
+    <div>
+      <input formControlName="email" type="email" [placeholder]="'LOGIN.EMAIL' | translate"
+             class="w-full rounded bg-gray-700 p-2 text-white" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="text-sm text-red-400">Valid email required</p>
+      }
+    </div>
+
+    <div>
+      <input formControlName="password" type="password" [placeholder]="'LOGIN.PASSWORD' | translate"
+             class="w-full rounded bg-gray-700 p-2 text-white" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="text-sm text-red-400">Password required</p>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <p class="text-sm text-red-400">{{ errorMessage() }}</p>
+    }
+    
+
+    <button type="submit" [disabled]="isLoading()" ...>
+      {{ isLoading() ? ('LOGIN.LOADING' | translate) : ('LOGIN.SUBMIT' | translate) }}
+    </button>
+  </form>
+</div>

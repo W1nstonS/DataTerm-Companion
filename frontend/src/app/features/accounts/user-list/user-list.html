@@ -1,0 +1,61 @@
+<div class="min-h-screen bg-gray-900 p-6 text-white">
+  <header class="mb-4 flex items-center justify-between">
+    <h1 class="text-2xl font-bold">Users</h1>
+    @if (isGameMaster()) {
+      <a routerLink="/users/create" class="rounded bg-blue-600 px-4 py-2">Create user</a>
+    }
+  </header>
+
+  <div class="mb-4 flex gap-2">
+    <input [(ngModel)]="search" placeholder="Search by email or role"
+           class="rounded bg-gray-700 p-2 text-white" />
+    <button (click)="onSearch()" class="rounded bg-gray-700 px-4 py-2">Search</button>
+  </div>
+
+  @if (isLoading()) {
+    <p>Loading...</p>
+  } @else if (errorMessage()) {
+    <p class="text-red-400">{{ errorMessage() }}</p>
+  } @else {
+    <table class="w-full text-left">
+      <thead>
+        <tr class="border-b border-gray-700">
+          <th class="p-2">ID</th>
+          <th class="p-2">Email</th>
+          <th class="p-2">Role</th>
+          <th class="p-2">Created</th>
+          @if (isGameMaster()) { <th class="p-2">Actions</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr class="border-b border-gray-800">
+            <td class="p-2">{{ user.id }}</td>
+            <td class="p-2"><a [routerLink]="['/users', user.id]" class="text-blue-400 hover:underline">{{ user.email }}</a></td>
+            <td class="p-2">{{ user.role }}</td>
+            <td class="p-2">{{ user.created_at | date:'short' }}</td>
+            @if (isGameMaster()) {
+              <td class="p-2 space-x-2">
+                <select [value]="user.role" (change)="changeRole(user, $any($event.target).value)"
+                        class="rounded bg-gray-700 p-1">
+                  <option value="rockerboy">rockerboy</option>
+                  <option value="solo">solo</option>
+                  <option value="netrunner">netrunner</option>
+                  <option value="tech">tech</option>
+                  <option value="medtech">medtech</option>
+                  <option value="media">media</option>
+                  <option value="cop">cop</option>
+                  <option value="corporate">corporate</option>
+                  <option value="fixer">fixer</option>
+                  <option value="nomad">nomad</option>
+                  <option value="game_master">game_master</option>
+                </select>
+                <button (click)="deleteUser(user)" class="rounded bg-red-600 px-2 py-1">Delete</button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

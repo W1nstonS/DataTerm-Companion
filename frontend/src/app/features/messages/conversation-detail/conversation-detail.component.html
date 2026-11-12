@@ -1,0 +1,48 @@
+<div class="min-h-screen bg-gray-900 p-6 text-white">
+  <a routerLink="/messages" class="mb-4 inline-block text-blue-400">← Back to conversations</a>
+
+  @if (isLoading()) {
+    <p>Loading...</p>
+  } @else if (errorMessage()) {
+    <p class="text-red-400">{{ errorMessage() }}</p>
+  } @else if (detail(); as d) {
+    <h1 class="mb-2 text-2xl font-bold">{{ d.peer_display_name || d.peer_email }}</h1>
+
+    <div class="mb-4 max-h-96 space-y-2 overflow-y-auto rounded bg-gray-800 p-4">
+      @for (m of d.messages; track m.id) {
+        <div class="rounded p-2"
+            [class.bg-gray-700]="senderLabel(m.sender_id) !== 'You'"
+            [class.bg-gray-600]="senderLabel(m.sender_id) === 'You'">
+          <div class="text-xs text-gray-400">{{ senderLabel(m.sender_id) }}</div>
+          <span class="text-xs text-gray-500">{{ m.created_at | date:'short' }}</span>
+          <p>{{ m.text || '(voice)' }}</p>
+            @if (m.audio_path) {
+              @if (audioUrls()[m.id]; as url) {
+                <audio [src]="url" controls class="mt-1 w-full"></audio>
+              } @else {
+                <p class="text-xs text-gray-500">Loading audio...</p>
+              }
+            }
+
+        </div>
+      }
+    </div>
+
+    <div class="mb-2 h-5 text-sm text-gray-400">
+      @if (peerIsTyping()) { <span> {{ d.peer_display_name || d.peer_email }} typing...</span> }
+    </div>
+
+    <div class="space-y-2">
+      <textarea [(ngModel)]="newText" (input)="onInputChange()" rows="3" placeholder="Message..."
+                class="w-full rounded bg-gray-700 p-2"></textarea>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" [(ngModel)]="generateVoice" />
+        Generate voice
+      </label>
+      <button (click)="send()" [disabled]="isSending() || !newText.trim()"
+              class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
+        {{ isSending() ? 'Sending...' : 'Send' }}
+      </button>
+    </div>
+  }
+</div>

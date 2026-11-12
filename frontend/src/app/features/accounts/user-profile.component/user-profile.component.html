@@ -1,0 +1,57 @@
+<div class="min-h-screen bg-gray-900 p-6 text-white">
+  <a [routerLink]="['/users', userId]" class="mb-4 inline-block text-blue-400">← Back to user</a>
+
+  @if (isLoading()) {
+    <p>Loading...</p>
+  } @else if (errorMessage()) {
+    <p class="text-red-400">{{ errorMessage() }}</p>
+  } @else {
+    <h1 class="mb-4 text-2xl font-bold">Edit profile</h1>
+
+    <form (ngSubmit)="save()" class="max-w-2xl space-y-4">
+      <div>
+        <label class="block text-gray-400">Display name</label>
+        <input [(ngModel)]="displayName" name="displayName" class="w-full rounded bg-gray-700 p-2" />
+      </div>
+
+      <div>
+        <label class="block text-gray-400">Address</label>
+        <input [(ngModel)]="address" name="address" class="w-full rounded bg-gray-700 p-2" />
+      </div>
+
+      @if (skillsView.length) {
+        <fieldset class="space-y-2">
+          <legend class="text-gray-400">Skills</legend>
+          @for (skill of skillsView; track skill.skill_id; let i = $index) {
+            <div class="flex items-center gap-2">
+              <span class="w-40">{{ skill.display_name }}</span>
+              <input type="number" min="0" max="10"
+                     [ngModel]="skill.level" name="skill-{{skill.skill_id}}"
+                     (ngModelChange)="skillsView[i].level = $event"
+                     class="w-20 rounded bg-gray-700 p-1" />
+            </div>
+          }
+        </fieldset>
+      }
+
+      @if (statsView.length) {
+        <fieldset class="space-y-2">
+          <legend class="text-gray-400">Stats</legend>
+          @for (stat of statsView; track stat.stat_id; let i = $index) {
+            <div class="flex items-center gap-2">
+              <span class="w-40">{{ stat.display_name }}</span>
+              <input type="number" min="1" max="10"
+                     [ngModel]="stat.value" name="stat-{{stat.stat_id}}"
+                     (ngModelChange)="statsView[i].value = $event"
+                     class="w-20 rounded bg-gray-700 p-1" />
+            </div>
+          }
+        </fieldset>
+      }
+
+      <button type="submit" [disabled]="isSaving()" class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
+        {{ isSaving() ? 'Saving...' : 'Save' }}
+      </button>
+    </form>
+  }
+</div>

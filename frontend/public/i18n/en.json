@@ -1,0 +1,16 @@
+{
+  "DASHBOARD": {
+    "TITLE": "Dashboard",
+    "LOGOUT": "Logout",
+    "WELCOME": "You are logged in as",
+    "ROLE": "Role",
+    "LOADING": "Loading profile..."
+  },
+  "LOGIN": {
+    "TITLE": "Login",
+    "EMAIL": "Email",
+    "PASSWORD": "Password",
+    "SUBMIT": "Login",
+    "LOADING": "Logging in..."
+  }
+}

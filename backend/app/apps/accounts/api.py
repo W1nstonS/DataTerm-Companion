@@ -34,7 +34,7 @@ from app.apps.accounts.schemas import (
     PoliceDossierUpdate, PoliceDossierUnlock
 )
 from fastapi import UploadFile, File, Form
-from app.apps.messages.voice import create_voice_profile
+from app.apps.messages.voice import save_voice_reference
 
 router = APIRouter(prefix="/accounts", tags=["Choombas accounts"])
 
@@ -51,16 +51,37 @@ async def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
 
 @router.post("/me/voice-reference")
-async def upload_voice_reference(
-    ref_audio: Annotated[UploadFile, File()],
-    name: str = Form("my-voice"),
+async def upload_my_voice_reference(
+    ref_audio: UploadFile,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    profile_id = await create_voice_profile(ref_audio, name)
-    current_user.voice_profile_id = profile_id
+    path = await save_voice_reference(current_user.id, ref_audio)
+    current_user.voice_reference_path = path
     await db.commit()
-    return {"voice_profile_id": profile_id}
+    return {"voice_reference_path": path}
+
+@router.post("/users/{user_id}/voice-reference")
+async def upload_voice_reference_for_user(
+    user_id: int,
+    ref_audio: UploadFile,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.id != user_id and UserRole(current_user.role) != UserRole.GAME_MASTER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only upload your own voice reference",
+        )
+
+    target = await db.get(User, user_id)
+    if target is None:
+        raise HTTPException(404, "User not found")
+
+    path = await save_voice_reference(user_id, ref_audio)
+    target.voice_reference_path = path
+    await db.commit()
+    return {"user_id": user_id, "voice_reference_path": path}
 
 
 @router.post("/login", response_model=TokenPair)
@@ -187,23 +208,25 @@ async def list_users(
             items=[], next_cursor=None, prev_cursor=None, has_more=False, total=0
         )
 
-    conditions = [User.role.in_([r.value for r in allowed_roles])]
+    conditions = []
 
+    if actor_role == UserRole.COP:
+        conditions.append(User.role != UserRole.GAME_MASTER.value)
+    else:
+        conditions.append(User.role.in_([r.value for r in allowed_roles]))
+        
     if role is not None:
-        if role not in allowed_roles:
+        if actor_role == UserRole.COP and role == UserRole.GAME_MASTER:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cops cannot view Game Master accounts",
+            )
+        if actor_role != UserRole.COP and role not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Role {actor_role} cannot read users with role {role}",
             )
         conditions.append(User.role == role.value)
-
-    if search:
-        conditions.append(
-            or_(
-                User.email.ilike(f"%{search}%"),
-                User.role.ilike(f"%{search.lower()}%"),
-            )
-        )
 
     total = await service.get_cached_user_count(redis, conditions, db)
 
@@ -258,12 +281,17 @@ async def read_user(
 
     actor_role = UserRole(current_user.role)
     target_role = UserRole(target.role)
-    allowed = READ_PERMISSIONS.get(actor_role, set())
-    if target_role not in allowed:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Role {actor_role} cannot read user with role {target_role}",
-        )
+    if actor_role == UserRole.COP:
+        if target_role == UserRole.GAME_MASTER:
+            raise HTTPException(403, "Cops cannot view Game Master accounts")
+    else:
+        allowed = READ_PERMISSIONS.get(actor_role, set())
+        if target_role not in allowed:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Role {actor_role} cannot read user with role {target_role}",
+            )
+        
     return target
 
 

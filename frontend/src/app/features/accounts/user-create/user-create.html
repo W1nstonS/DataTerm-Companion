@@ -1,0 +1,28 @@
+<div class="min-h-screen bg-gray-900 p-6 text-white">
+  <h1 class="mb-4 text-2xl font-bold">Create user</h1>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="max-w-md space-y-4">
+    <input formControlName="email" type="email" placeholder="Email" class="w-full rounded bg-gray-700 p-2" />
+    <input formControlName="password" type="password" placeholder="Password (min 8)" class="w-full rounded bg-gray-700 p-2" />
+    <select formControlName="role" class="w-full rounded bg-gray-700 p-2">
+      <option value="nobody">nobody</option>
+      <option value="rockerboy">rockerboy</option>
+      <option value="solo">solo</option>
+      <option value="netrunner">netrunner</option>
+      <option value="tech">tech</option>
+      <option value="medtech">medtech</option>
+      <option value="media">media</option>
+      <option value="cop">cop</option>
+      <option value="corporate">corporate</option>
+      <option value="fixer">fixer</option>
+      <option value="nomad">nomad</option>
+      <option value="game_master">game_master</option>
+    </select>
+
+    @if (errorMessage()) { <p class="text-red-400">{{ errorMessage() }}</p> }
+
+    <button type="submit" [disabled]="isLoading()" class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
+      {{ isLoading() ? 'Creating...' : 'Create' }}
+    </button>
+  </form>
+</div>

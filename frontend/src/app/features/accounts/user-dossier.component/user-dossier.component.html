@@ -1,0 +1,64 @@
+<div class="min-h-screen bg-gray-900 p-6 text-white">
+  <a [routerLink]="['/users', userId]" class="mb-4 inline-block text-blue-400">← Back to user</a>
+
+  @if (isLoading()) {
+    <p>Loading...</p>
+  } @else if (errorMessage()) {
+    <p class="text-red-400">{{ errorMessage() }}</p>
+  } @else if (!canView()) {
+    <p class="text-red-400">Access denied</p>
+  } @else {
+    <h1 class="mb-4 text-2xl font-bold">Police dossier — user #{{ userId }}</h1>
+
+    @if (isGameMaster()) {
+      <form (ngSubmit)="saveAsGm()" class="max-w-2xl space-y-4">
+        <div>
+          <label class="block text-gray-400">Public notes</label>
+          <textarea [(ngModel)]="editPublic" name="publicNotes" rows="4"
+                    class="w-full rounded bg-gray-700 p-2"></textarea>
+        </div>
+        <div>
+          <label class="block text-gray-400">Secret notes</label>
+          <textarea [(ngModel)]="editSecret" name="secretNotes" rows="4"
+                    class="w-full rounded bg-gray-700 p-2"></textarea>
+        </div>
+        <div>
+          <label class="block text-gray-400">Secret code (for cops to unlock)</label>
+          <input [(ngModel)]="editSecretCode" name="secretCode"
+                 class="w-full rounded bg-gray-700 p-2" />
+        </div>
+        <button type="submit" [disabled]="isSaving()"
+                class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
+          {{ isSaving() ? 'Saving...' : 'Save' }}
+        </button>
+      </form>
+    }
+
+    @if (isCop()) {
+      <section class="max-w-2xl space-y-4">
+        <div>
+          <h2 class="mb-1 text-gray-400">Public notes</h2>
+          <p class="whitespace-pre-wrap">{{ publicNotes() || '—' }}</p>
+        </div>
+
+        @if (secretUnlocked()) {
+          <div>
+            <h2 class="mb-1 text-gray-400">Secret notes</h2>
+            <p class="whitespace-pre-wrap">{{ secretNotes() || '—' }}</p>
+          </div>
+        } @else {
+          <div class="space-y-2">
+            <h2 class="text-gray-400">Secret notes (locked)</h2>
+            <input [(ngModel)]="unlockCode" name="unlockCode" placeholder="Enter code"
+                   class="w-full rounded bg-gray-700 p-2" />
+            @if (unlockError()) { <p class="text-red-400">{{ unlockError() }}</p> }
+            <button (click)="unlock()" [disabled]="isUnlocking()"
+                    class="rounded bg-yellow-600 px-4 py-2 disabled:opacity-50">
+              {{ isUnlocking() ? 'Unlocking...' : 'Unlock' }}
+            </button>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

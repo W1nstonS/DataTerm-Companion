@@ -1,0 +1,37 @@
+<div class="min-h-screen bg-gray-900 p-6 text-white">
+  <h1 class="mb-4 text-2xl font-bold">Voice reference</h1>
+
+  <div class="max-w-md space-y-4">
+    @if (isGameMaster()) {
+      <div>
+        <label class="block text-gray-400">Upload for user</label>
+        <select (change)="selectedUserId.set(+$any($event.target).value)"
+                class="w-full rounded bg-gray-700 p-2">
+          <option value="">— select user —</option>
+          @for (u of users(); track u.id) {
+            <option [value]="u.id">{{ u.email }} ({{ u.role }})</option>
+          }
+        </select>
+      </div>
+    }
+
+    <div>
+      <label class="block text-gray-400">Audio file</label>
+      <input type="file" accept="audio/*" (change)="onFileChange($event)"
+             class="w-full rounded bg-gray-700 p-2" />
+    </div>
+
+    <div>
+      <label class="block text-gray-400">Name</label>
+      <input [(ngModel)]="name" class="w-full rounded bg-gray-700 p-2" />
+    </div>
+
+    @if (errorMessage()) { <p class="text-red-400">{{ errorMessage() }}</p> }
+    @if (successMessage()) { <p class="text-green-400">{{ successMessage() }}</p> }
+
+    <button (click)="upload()" [disabled]="isLoading()"
+            class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
+      {{ isLoading() ? 'Uploading...' : 'Upload' }}
+    </button>
+  </div>
+</div>
