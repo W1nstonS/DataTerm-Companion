@@ -18,6 +18,7 @@ class EncryptedFile(Base):
     mime_type: Mapped[str | None] = mapped_column(String(100), nullable=True)
     difficulty: Mapped[int] = mapped_column(Integer)
     encrypted_key: Mapped[bytes] = mapped_column(LargeBinary)
+    ciphertext_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     nonce: Mapped[bytes] = mapped_column(LargeBinary)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

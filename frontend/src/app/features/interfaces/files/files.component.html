@@ -1,0 +1,85 @@
+<div class="min-h-screen bg-gray-900 p-6 text-white">
+  <a routerLink="/" class="mb-4 inline-block text-blue-400">← Dashboard</a>
+  <h1 class="mb-4 text-2xl font-bold">Encrypted files</h1>
+
+  @if (isGameMaster()) {
+    <!-- GM: загрузка -->
+    <section class="mb-8 max-w-md space-y-2 rounded bg-gray-800 p-4">
+      <h2 class="text-lg font-semibold">Upload & encrypt</h2>
+      <input type="file" (change)="onFileChange($event)" class="w-full rounded bg-gray-700 p-2" />
+      <label class="block text-gray-400">Difficulty</label>
+      <input type="number" [(ngModel)]="difficulty" min="1" max="20"
+             class="w-full rounded bg-gray-700 p-2" />
+      @if (uploadError()) { <p class="text-red-400">{{ uploadError() }}</p> }
+      <button (click)="upload()" [disabled]="isUploading()"
+              class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
+        {{ isUploading() ? 'Uploading...' : 'Upload' }}
+      </button>
+    </section>
+
+    <!-- GM: список загруженных -->
+    <section class="max-w-2xl">
+      <h2 class="mb-2 text-lg font-semibold">Uploaded files</h2>
+      @if (!uploaded().length) {
+        <p class="text-gray-400">No files uploaded yet</p>
+      } @else {
+        <ul class="space-y-2">
+          @for (f of uploaded(); track f.file_id) {
+            <li class="rounded bg-gray-800 p-3">
+              <div class="flex justify-between">
+                <div>
+                  <strong>{{ f.original_name }}</strong>
+                  <span class="ml-2 text-sm text-gray-400">id={{ f.file_id }}, difficulty={{ f.difficulty }}</span>
+                </div>
+                <div class="space-x-2">
+                  <button (click)="downloadEnc(f.file_id, f.original_name)"
+                          class="rounded bg-gray-700 px-3 py-1 text-sm">Download .enc</button>
+                  <button (click)="decryptGm(f.file_id, f.original_name)"
+                          class="rounded bg-green-700 px-3 py-1 text-sm">Decrypt (GM)</button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  } @else {
+    <!-- Игрок: расшифровка -->
+    <section class="max-w-md space-y-2 rounded bg-gray-800 p-4">
+      <h2 class="text-lg font-semibold">Decrypt file</h2>
+      <input type="file" (change)="onEncChange($event)" class="w-full rounded bg-gray-700 p-2" />
+
+      <div class="space-y-1">
+        <label class="flex items-center gap-2">
+          <input type="radio" name="mode" value="auto" [(ngModel)]="mode" />
+          Auto
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="radio" name="mode" value="manual" [(ngModel)]="mode" />
+          Manual
+        </label>
+      </div>
+
+      @if (mode === 'manual') {
+        <label class="block text-gray-400">Roll result</label>
+        <input type="number" [(ngModel)]="rollResult" class="w-full rounded bg-gray-700 p-2" />
+      }
+
+      @if (decryptError()) { <p class="text-red-400">{{ decryptError() }}</p> }
+
+      <button (click)="decrypt()" [disabled]="isDecrypting()"
+              class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
+        {{ isDecrypting() ? 'Decrypting...' : 'Decrypt' }}
+      </button>
+
+      @if (decryptedUrl(); as url) {
+        <div class="mt-4">
+          <p class="mb-1 text-gray-400">Result:</p>
+          <a [href]="url" [download]="decryptedName()" class="text-blue-400 underline">
+            Download {{ decryptedName() }}
+          </a>
+        </div>
+      }
+    </section>
+  }
+</div>

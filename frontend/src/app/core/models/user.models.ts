@@ -153,3 +153,42 @@ export interface GMStartConversationRequest {
   text: string;
   generate_voice?: boolean;
 }
+
+export interface FileUploadResponse {
+  file_id: number;
+  difficulty: number;
+  original_name: string;
+}
+
+export interface DecryptRequest {
+  mode: 'auto' | 'manual';
+  roll_result?: number | null;
+}
+
+
+export interface MiniSiteListItem {
+  id: number;
+  address: string;
+  slug: string;
+  title: string;
+}
+
+export interface MiniSiteRead {
+  id: number;
+  address: string;
+  slug: string;
+  title: string;
+  content_md: string;
+}
+
+export interface MiniSiteCreate {
+  address: string;
+  title: string;
+  content_md?: string;
+}
+
+export interface MiniSiteUpdate {
+  address?: string | null;
+  title?: string | null;
+  content_md?: string | null;
+}

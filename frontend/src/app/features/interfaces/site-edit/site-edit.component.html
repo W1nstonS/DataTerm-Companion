@@ -1,0 +1,34 @@
+<div class="min-h-screen bg-gray-900 p-6 text-white">
+  <a routerLink="/sites" class="mb-4 inline-block text-blue-400">← Back to sites</a>
+
+  @if (isLoading()) {
+    <p>Loading...</p>
+  } @else {
+    <h1 class="mb-4 text-2xl font-bold">{{ isEdit() ? 'Edit site' : 'New site' }}</h1>
+
+    <div class="grid max-w-5xl gap-4 md:grid-cols-2">
+      <div class="space-y-2">
+        <label class="block text-gray-400">Address</label>
+        <input [(ngModel)]="address" class="w-full rounded bg-gray-700 p-2" />
+
+        <label class="block text-gray-400">Title</label>
+        <input [(ngModel)]="title" class="w-full rounded bg-gray-700 p-2" />
+
+        <label class="block text-gray-400">Content (Markdown)</label>
+        <textarea [(ngModel)]="contentMd" rows="20" class="w-full rounded bg-gray-700 p-2 font-mono text-sm"></textarea>
+
+        @if (errorMessage()) { <p class="text-red-400">{{ errorMessage() }}</p> }
+
+        <button (click)="save()" [disabled]="isSaving()"
+                class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
+          {{ isSaving() ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+
+      <div>
+        <p class="mb-2 text-gray-400">Preview</p>
+        <pre class="max-h-[600px] overflow-auto rounded bg-gray-800 p-4 text-sm whitespace-pre-wrap">{{ contentMd }}</pre>
+      </div>
+    </div>
+  }
+</div>
