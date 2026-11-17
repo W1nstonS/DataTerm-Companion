@@ -1,24 +1,23 @@
-<div class="min-h-screen bg-gray-900 p-6 text-white">
-  <a routerLink="/sites" class="mb-4 inline-block text-blue-400">← Back to sites</a>
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
+  <a routerLink="/sites" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← SITES</a>
 
   @if (isLoading()) {
-    <p>Loading...</p>
+    <p>LOADING...</p>
   } @else if (errorMessage()) {
-    <p class="text-red-400">{{ errorMessage() }}</p>
+    <p class="bbs-error">{{ errorMessage() }}</p>
   } @else if (site(); as s) {
     <div class="mb-4 flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold">{{ s.title }}</h1>
-        <p class="text-sm text-gray-400">{{ s.address }} · /{{ s.slug }}</p>
+        <p class="text-sm text-[var(--bbs-fg-dim)]">{{ s.address }} · /{{ s.slug }}</p>
       </div>
       @if (isGameMaster()) {
-        <div class="space-x-2">
-          <a [routerLink]="['/sites', s.slug, 'edit']" class="rounded bg-blue-600 px-4 py-2">Edit</a>
-          <button (click)="deleteSite()" class="rounded bg-red-600 px-4 py-2">Delete</button>
+        <div class="space-x-1">
+          <a [routerLink]="['/sites', s.slug, 'edit']" class="bbs-button w-auto text-xs">EDIT</a>
+          <button (click)="deleteSite()" class="bbs-button w-auto text-xs">DELETE</button>
         </div>
       }
     </div>
-
-    <article class="prose prose-invert max-w-none rounded bg-gray-800 p-6" [innerHTML]="html()"></article>
+    <article class="prose bbs-panel max-w-none" [innerHTML]="html()"></article>
   }
 </div>

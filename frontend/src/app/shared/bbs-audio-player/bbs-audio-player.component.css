@@ -1,0 +1,35 @@
+.bbs-player {
+  border: 1px solid var(--bbs-fg-dim);
+  padding: 0.5rem;
+  background: #000;
+}
+
+.bbs-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--bbs-fg-dim);
+  outline: none;
+  cursor: pointer;
+}
+.bbs-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bbs-fg);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.bbs-range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+.bbs-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bbs-fg);
+  cursor: pointer;
+  border: none;
+}

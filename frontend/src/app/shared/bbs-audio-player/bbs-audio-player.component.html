@@ -1,0 +1,24 @@
+<div class="bbs-player">
+  <audio #audio [src]="src" preload="metadata"
+         (ended)="isPlaying.set(false)"></audio>
+
+  <div class="flex items-center gap-2">
+    <button (click)="togglePlay()" class="bbs-button w-auto px-2 py-1 text-xs">
+      {{ isPlaying() ? '❚❚' : '▶' }}
+    </button>
+    <span class="text-xs text-[var(--bbs-fg-dim)] w-10">{{ fmt(currentTime()) }}</span>
+    <input type="range" min="0" [max]="duration() || 0" step="0.1"
+           [value]="currentTime()" (input)="seek($event)"
+           class="bbs-range flex-1" />
+    <span class="text-xs text-[var(--bbs-fg-dim)] w-10 text-right">{{ fmt(duration()) }}</span>
+  </div>
+
+  @if (transcript) {
+    <button (click)="toggleTranscript()" class="bbs-button w-auto text-xs px-2 py-1 mt-1">
+      {{ showTranscript() ? '[HIDE TRANSCRIPT]' : '[DECRYPT TRANSCRIPT]' }}
+    </button>
+    @if (showTranscript()) {
+      <p class="mt-1 text-sm whitespace-pre-wrap">{{ transcript }}</p>
+    }
+  }
+</div>

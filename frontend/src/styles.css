@@ -1,1 +1,207 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+:root {
+  --bbs-bg: #0a0a0a;
+  --bbs-fg: #33ff33;
+  --bbs-fg-dim: #1a8c1a;
+  --bbs-accent: #ffb000;
+  --bbs-error: #ff3b3b;
+  --bbs-border: #33ff33;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bbs-bg);
+  color: var(--bbs-fg);
+  font-family: 'Courier New', 'Consolas', 'Lucida Console', monospace;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+/* Мигающий курсор */
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.bbs-cursor::after {
+  content: '█';
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+
+/* Бегущая строка */
+@keyframes marquee {
+  0%   { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+.bbs-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+.bbs-marquee > span {
+  display: inline-block;
+  animation: marquee 2.5s linear infinite;
+}
+
+/* Рамка-панель */
+.bbs-panel {
+  border: 1px solid var(--bbs-border);
+  background: #050505;
+  padding: 1.5rem;
+  position: relative;
+}
+.bbs-panel::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 1px dashed rgba(51, 255, 51, 0.25);
+  pointer-events: none;
+}
+
+/* Сканлайны */
+.bbs-crt {
+  position: relative;
+  overflow: hidden;
+}
+.bbs-crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.15) 3px,
+    rgba(0, 0, 0, 0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Поля ввода */
+.bbs-input {
+  background: #000;
+  border: 1px solid var(--bbs-fg-dim);
+  color: var(--bbs-fg);
+  padding: 0.5rem;
+  font-family: inherit;
+  font-size: inherit;
+  width: 100%;
+  outline: none;
+  box-sizing: border-box;
+}
+.bbs-input:focus {
+  border-color: var(--bbs-fg);
+  box-shadow: 0 0 6px rgba(51, 255, 51, 0.4);
+}
+.bbs-input::placeholder {
+  color: var(--bbs-fg-dim);
+}
+
+/* Кнопка */
+.bbs-button {
+  background: #000;
+  border: 1px solid var(--bbs-fg);
+  color: var(--bbs-fg);
+  padding: 0.5rem 1rem;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  text-transform: uppercase;
+  width: 100%;
+}
+.bbs-button:hover:not(:disabled) {
+  background: var(--bbs-fg);
+  color: var(--bbs-bg);
+}
+.bbs-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Ошибка */
+.bbs-error {
+  color: var(--bbs-error);
+}
+
+/* Контейнер логотипа: горизонтальный скролл, если не влезает */
+.bbs-logo-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  /* тонкий скроллбар в терминальном стиле */
+  scrollbar-width: thin;
+  scrollbar-color: var(--bbs-fg-dim) #000;
+}
+.bbs-logo-wrap::-webkit-scrollbar {
+  height: 8px;
+}
+.bbs-logo-wrap::-webkit-scrollbar-track {
+  background: #000;
+}
+.bbs-logo-wrap::-webkit-scrollbar-thumb {
+  background: var(--bbs-fg-dim);
+}
+
+/* Сам логотип: не переносится, не масштабируется */
+.bbs-logo {
+  display: inline-block;
+  margin: 0;
+  font-family: 'Courier New', 'Consolas', 'Lucida Console', monospace;
+  font-size: 6px;          /* размер можно подкрутить, но без scale/transform */
+  line-height: 1.1;
+  color: var(--bbs-fg);
+  white-space: pre;         /* сохраняет ASCII-арт как есть */
+  text-shadow: 0 0 4px rgba(51, 255, 51, 0.35);
+}
+
+.messages-grid {
+  display: flex;
+  gap: 1rem;
+  height: calc(100vh - 140px);
+}
+.list-col {
+  width: 33%;
+  overflow-y: auto;
+}
+.detail-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+
+.bbs-crt .prose h1 { font-size: 1.5rem; font-weight: bold; margin: 1rem 0 0.5rem; }
+.bbs-crt .prose h2 { font-size: 1.25rem; font-weight: bold; margin: 1rem 0 0.5rem; }
+.bbs-crt .prose p { margin: 0.5rem 0; }
+.bbs-crt .prose a { color: var(--bbs-accent); text-decoration: underline; }
+.bbs-crt .prose code { background: #001a00; padding: 0 4px; }
+.bbs-crt .prose pre { background: #001a00; padding: 1rem; overflow-x: auto; border: 1px solid var(--bbs-fg-dim); }
+.bbs-crt .prose img { max-width: 100%; border: 1px solid var(--bbs-fg-dim); }
+.bbs-crt .prose ul, .bbs-crt .prose ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+
+
+/* BBS scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bbs-fg-dim) #000;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: #000;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--bbs-fg-dim);
+  border: 1px solid #000;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--bbs-fg);
+}
+*::-webkit-scrollbar-corner {
+  background: #000;
+}

@@ -1,14 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
-import { TranslatePipe } from '@ngx-translate/core';
-
+import { BbsLoaderComponent } from '../../../shared/bbs-loader/bbs-loader.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, BbsLoaderComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
@@ -18,6 +18,7 @@ export class LoginComponent {
   private router = inject(Router);
 
   isLoading = signal(false);
+  isBooting = signal(false);
   errorMessage = signal('');
 
   form = this.fb.nonNullable.group({
@@ -33,14 +34,15 @@ export class LoginComponent {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    const payload = this.form.getRawValue();
-
-    this.auth.login(payload).subscribe({
-      next: () => this.router.navigate(['/']),
+    this.auth.login(this.form.getRawValue()).subscribe({
+      next: () => {
+        this.isBooting.set(true);
+        setTimeout(() => this.router.navigate(['/']), 2000);
+      },
       error: (err) => {
         this.isLoading.set(false);
         const d = err.error?.detail;
-        this.errorMessage.set(typeof d === 'string' ? d : 'Login failed');
+        this.errorMessage.set(typeof d === 'string' ? d : 'ACCESS DENIED');
       }
     });
   }

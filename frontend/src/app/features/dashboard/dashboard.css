@@ -1,0 +1,46 @@
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+  max-width: 900px;
+}
+
+.app-tile {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--bbs-fg-dim);
+  background: #050505;
+  color: var(--bbs-fg);
+  text-decoration: none;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.app-tile:hover {
+  border-color: var(--bbs-fg);
+  background: #001a00;
+  box-shadow: 0 0 8px rgba(51, 255, 51, 0.25);
+}
+
+.app-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.app-label {
+  font-weight: bold;
+  letter-spacing: 2px;
+  font-size: 0.95rem;
+}
+
+.app-desc {
+  font-size: 0.7rem;
+  color: var(--bbs-fg-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}

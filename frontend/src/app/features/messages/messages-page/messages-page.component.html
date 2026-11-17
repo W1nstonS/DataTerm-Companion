@@ -1,0 +1,137 @@
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-4 text-[var(--bbs-fg)]">
+  <a routerLink="/" class="mb-2 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← DASHBOARD</a>
+
+  @if (isGameMaster()) {
+    <div class="mb-4">
+      <label class="mr-2 text-[var(--bbs-fg-dim)]">VIEW AS USER:</label>
+      <select (change)="onSelectAsUser(+$any($event.target).value)" class="bbs-input max-w-xs">
+        <option value="">— SELECT USER —</option>
+        @for (u of users(); track u.id) {
+          <option [value]="u.id">{{ u.email }} ({{ u.role }})</option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="messages-layout">
+    <!-- Список -->
+    <aside class="bbs-panel messages-list" [class.hidden-mobile]="selectedId()">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="font-bold tracking-widest">CONVERSATIONS</h2>
+        <button (click)="toggleNewForm()"
+                [disabled]="isGameMaster() && !asUserId()"
+                class="bbs-button w-auto text-xs">
+          {{ showNewForm() ? 'CANCEL' : '+ NEW' }}
+        </button>
+      </div>
+
+      @if (showNewForm()) {
+        <form (ngSubmit)="createConversation()" class="mb-4 space-y-2 border border-[var(--bbs-fg-dim)] p-2">
+          <input [(ngModel)]="newEmail" name="newEmail" type="email" placeholder="Recipient email" class="bbs-input" />
+          <textarea [(ngModel)]="newText" name="newText" rows="2" placeholder="First message" class="bbs-input"></textarea>
+          @if (isGameMaster()) {
+            <label class="flex items-center gap-2 text-xs">
+              <input type="checkbox" [(ngModel)]="generateVoice" name="generateVoice" />
+              GENERATE VOICE
+            </label>
+          }
+          @if (createError()) { <p class="bbs-error text-xs">{{ createError() }}</p> }
+          <button type="submit" [disabled]="isCreating()" class="bbs-button text-xs">
+            {{ isCreating() ? '...' : 'SEND' }}
+          </button>
+        </form>
+      }
+
+      @if (isLoadingList()) {
+        <p class="text-sm">LOADING...</p>
+      } @else if (listError()) {
+        <p class="bbs-error text-sm">{{ listError() }}</p>
+      } @else if (!conversations().length) {
+        <p class="text-sm text-[var(--bbs-fg-dim)]">NO CONVERSATIONS</p>
+      } @else {
+        <ul class="space-y-1">
+          @for (c of conversations(); track c.id) {
+            <li>
+              <button (click)="openConversation(c.id)"
+                      class="w-full text-left p-2 border border-transparent hover:border-[var(--bbs-fg-dim)]"
+                      [class.border-[var(--bbs-fg)]]="selectedId() === c.id">
+                <div class="flex justify-between text-sm">
+                  <strong>{{ c.peer_display_name || c.peer_email }}</strong>
+                  <span class="text-xs text-[var(--bbs-fg-dim)]">{{ c.last_message_at | date:'short' }}</span>
+                </div>
+                <p class="text-xs text-[var(--bbs-fg-dim)] truncate">{{ c.last_message_text || '—' }}</p>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+
+    <!-- Деталь -->
+    <section class="bbs-panel messages-detail" [class.hidden-mobile]="!selectedId()">
+      @if (!selectedId()) {
+        <p class="text-[var(--bbs-fg-dim)]">SELECT A CONVERSATION</p>
+      } @else {
+        <button (click)="backToList()" class="bbs-button w-auto text-xs mb-2 mobile-only">← BACK</button>
+
+        @if (isLoadingDetail()) {
+          <p>LOADING...</p>
+        } @else if (detailError()) {
+          <p class="bbs-error">{{ detailError() }}</p>
+        } @else if (detail(); as d) {
+          <div class="mb-2 border-b border-[var(--bbs-fg-dim)] pb-2">
+            <h2 class="font-bold">{{ d.peer_display_name || d.peer_email }}</h2>
+            <p class="text-xs text-[var(--bbs-fg-dim)] h-4">
+              @if (peerIsTyping()) { TYPING... }
+            </p>
+          </div>
+
+          <div class="messages-scroll-wrap">
+            <div #messagesContainer (scroll)="onScroll()"
+                 class="messages-scroll bbs-scroll">
+              @for (m of d.messages; track m.id) {
+                <div class="message-item p-2 border border-[var(--bbs-fg-dim)]"
+                     [class.bg-[#001a00]]="senderLabel(m.sender_id) === 'You'">
+                  <div class="text-xs text-[var(--bbs-fg-dim)]">{{ senderLabel(m.sender_id) }}</div>
+
+                  @if (m.audio_path) {
+                    @if (audioUrls()[m.id]; as url) {
+                      <app-bbs-audio-player [src]="url" [transcript]="m.text"></app-bbs-audio-player>
+                    } @else {
+                      <p class="text-xs text-[var(--bbs-fg-dim)]">LOADING AUDIO...</p>
+                    }
+                  } @else {
+                    <p class="whitespace-pre-wrap">{{ m.text || '—' }}</p>
+                  }
+
+                  <span class="text-xs text-[var(--bbs-fg-dim)]">{{ m.created_at | date:'short' }}</span>
+                </div>
+              }
+            </div>
+
+            @if (showNewMessageButton()) {
+              <button (click)="scrollToBottom()" class="new-message-btn bbs-button w-auto text-xs">
+                ▼ NEW MESSAGE
+              </button>
+            }
+          </div>
+
+          <div class="mt-2 space-y-1 border-t border-[var(--bbs-fg-dim)] pt-2">
+            <textarea [(ngModel)]="newMessage" (input)="onInputChange()"
+                      (keydown.control.enter)="send()"
+                      rows="2" placeholder="Message..." class="bbs-input"></textarea>
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 text-xs">
+                <input type="checkbox" [(ngModel)]="generateVoice" />
+                GENERATE VOICE
+              </label>
+              <button (click)="send()" [disabled]="isSending() || !newMessage.trim()" class="bbs-button w-auto text-xs">
+                {{ isSending() ? 'SENDING...' : 'SEND' }}
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </div>
+</div>

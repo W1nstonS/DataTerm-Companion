@@ -1,41 +1,35 @@
-<div class="min-h-screen bg-gray-900 p-6 text-white">
-  <a routerLink="/" class="mb-4 inline-block text-blue-400">← Dashboard</a>
-  <h1 class="mb-4 text-2xl font-bold">Encrypted files</h1>
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
+  <a routerLink="/" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← DASHBOARD</a>
+  <h1 class="mb-4 text-2xl font-bold tracking-widest">ENCRYPTED FILES</h1>
 
   @if (isGameMaster()) {
-    <!-- GM: загрузка -->
-    <section class="mb-8 max-w-md space-y-2 rounded bg-gray-800 p-4">
-      <h2 class="text-lg font-semibold">Upload & encrypt</h2>
-      <input type="file" (change)="onFileChange($event)" class="w-full rounded bg-gray-700 p-2" />
-      <label class="block text-gray-400">Difficulty</label>
-      <input type="number" [(ngModel)]="difficulty" min="1" max="20"
-             class="w-full rounded bg-gray-700 p-2" />
-      @if (uploadError()) { <p class="text-red-400">{{ uploadError() }}</p> }
-      <button (click)="upload()" [disabled]="isUploading()"
-              class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
-        {{ isUploading() ? 'Uploading...' : 'Upload' }}
+    <section class="bbs-panel mb-6 max-w-md space-y-2">
+      <h2 class="font-bold tracking-widest">UPLOAD & ENCRYPT</h2>
+      <input type="file" (change)="onFileChange($event)" class="bbs-input" />
+      <label class="block text-sm text-[var(--bbs-fg-dim)]">DIFFICULTY</label>
+      <input type="number" [(ngModel)]="difficulty" min="1" max="20" class="bbs-input" />
+      @if (uploadError()) { <p class="bbs-error">{{ uploadError() }}</p> }
+      <button (click)="upload()" [disabled]="isUploading()" class="bbs-button w-auto">
+        {{ isUploading() ? 'UPLOADING...' : 'UPLOAD' }}
       </button>
     </section>
 
-    <!-- GM: список загруженных -->
     <section class="max-w-2xl">
-      <h2 class="mb-2 text-lg font-semibold">Uploaded files</h2>
+      <h2 class="mb-2 font-bold tracking-widest">UPLOADED FILES</h2>
       @if (!uploaded().length) {
-        <p class="text-gray-400">No files uploaded yet</p>
+        <p class="text-[var(--bbs-fg-dim)]">NO FILES UPLOADED YET</p>
       } @else {
         <ul class="space-y-2">
           @for (f of uploaded(); track f.file_id) {
-            <li class="rounded bg-gray-800 p-3">
-              <div class="flex justify-between">
+            <li class="bbs-panel">
+              <div class="flex justify-between items-center">
                 <div>
                   <strong>{{ f.original_name }}</strong>
-                  <span class="ml-2 text-sm text-gray-400">id={{ f.file_id }}, difficulty={{ f.difficulty }}</span>
+                  <span class="ml-2 text-sm text-[var(--bbs-fg-dim)]">id={{ f.file_id }}, difficulty={{ f.difficulty }}</span>
                 </div>
-                <div class="space-x-2">
-                  <button (click)="downloadEnc(f.file_id, f.original_name)"
-                          class="rounded bg-gray-700 px-3 py-1 text-sm">Download .enc</button>
-                  <button (click)="decryptGm(f.file_id, f.original_name)"
-                          class="rounded bg-green-700 px-3 py-1 text-sm">Decrypt (GM)</button>
+                <div class="space-x-1">
+                  <button (click)="downloadEnc(f.file_id, f.original_name)" class="bbs-button w-auto text-xs">DOWNLOAD .ENC</button>
+                  <button (click)="decryptGm(f.file_id, f.original_name)" class="bbs-button w-auto text-xs">DECRYPT (GM)</button>
                 </div>
               </div>
             </li>
@@ -44,40 +38,34 @@
       }
     </section>
   } @else {
-    <!-- Игрок: расшифровка -->
-    <section class="max-w-md space-y-2 rounded bg-gray-800 p-4">
-      <h2 class="text-lg font-semibold">Decrypt file</h2>
-      <input type="file" (change)="onEncChange($event)" class="w-full rounded bg-gray-700 p-2" />
+    <section class="bbs-panel max-w-md space-y-2">
+      <h2 class="font-bold tracking-widest">DECRYPT FILE</h2>
+      <input type="file" (change)="onEncChange($event)" class="bbs-input" />
 
-      <div class="space-y-1">
+      <div class="space-y-1 text-sm">
         <label class="flex items-center gap-2">
-          <input type="radio" name="mode" value="auto" [(ngModel)]="mode" />
-          Auto
+          <input type="radio" name="mode" value="auto" [(ngModel)]="mode" /> AUTO
         </label>
         <label class="flex items-center gap-2">
-          <input type="radio" name="mode" value="manual" [(ngModel)]="mode" />
-          Manual
+          <input type="radio" name="mode" value="manual" [(ngModel)]="mode" /> MANUAL
         </label>
       </div>
 
       @if (mode === 'manual') {
-        <label class="block text-gray-400">Roll result</label>
-        <input type="number" [(ngModel)]="rollResult" class="w-full rounded bg-gray-700 p-2" />
+        <label class="block text-sm text-[var(--bbs-fg-dim)]">ROLL RESULT</label>
+        <input type="number" [(ngModel)]="rollResult" class="bbs-input" />
       }
 
-      @if (decryptError()) { <p class="text-red-400">{{ decryptError() }}</p> }
+      @if (decryptError()) { <p class="bbs-error">{{ decryptError() }}</p> }
 
-      <button (click)="decrypt()" [disabled]="isDecrypting()"
-              class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
-        {{ isDecrypting() ? 'Decrypting...' : 'Decrypt' }}
+      <button (click)="decrypt()" [disabled]="isDecrypting()" class="bbs-button w-auto">
+        {{ isDecrypting() ? 'DECRYPTING...' : 'DECRYPT' }}
       </button>
 
       @if (decryptedUrl(); as url) {
-        <div class="mt-4">
-          <p class="mb-1 text-gray-400">Result:</p>
-          <a [href]="url" [download]="decryptedName()" class="text-blue-400 underline">
-            Download {{ decryptedName() }}
-          </a>
+        <div class="mt-2">
+          <p class="mb-1 text-sm text-[var(--bbs-fg-dim)]">RESULT:</p>
+          <a [href]="url" [download]="decryptedName()" class="text-[var(--bbs-accent)] underline">DOWNLOAD {{ decryptedName() }}</a>
         </div>
       }
     </section>

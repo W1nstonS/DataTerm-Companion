@@ -1,27 +1,42 @@
-<div class="min-h-screen bg-gray-900 p-6 text-white">
-  <header class="flex items-center justify-between border-b border-gray-700 pb-4">
-    <h1 class="text-2xl font-bold">{{ 'DASHBOARD.TITLE' | translate }}</h1>
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
+  <!-- Верхняя панель: слева заголовок, справа пользователь + язык + выход -->
+  <header class="mb-8 flex items-start justify-between border-b border-[var(--bbs-fg-dim)] pb-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-widest">NIGHT CITY NET</h1>
+      <p class="text-sm text-[var(--bbs-fg-dim)]">CYBERPUNK 2020 COMPANION · v0.1</p>
+    </div>
 
-    <div class="flex gap-2">
-      <a routerLink="/users" class="rounded bg-gray-700 px-3 py-1 text-sm">Users</a>
-      <a routerLink="/messages" class="rounded bg-gray-700 px-3 py-1 text-sm">Messages</a>
-      <a routerLink="/voice-reference" class="rounded bg-gray-700 px-3 py-1 text-sm">Voice</a>
-      <a routerLink="/files" class="rounded bg-gray-700 px-3 py-1 text-sm">Files</a>
-      <a routerLink="/sites" class="rounded bg-gray-700 px-3 py-1 text-sm">Sites</a>
-      <button (click)="switchLang('en')" class="rounded bg-gray-700 px-3 py-1 text-sm">EN</button>
-      <button (click)="switchLang('ru')" class="rounded bg-gray-700 px-3 py-1 text-sm">RU</button>
-      <button (click)="logout()" class="rounded bg-red-600 px-4 py-2">
-        {{ 'DASHBOARD.LOGOUT' | translate }}
-      </button>
+    <div class="flex flex-col items-end gap-2 text-sm">
+      @if (currentUser(); as user) {
+        <div class="text-right">
+          <div class="font-bold">{{ user.email }}</div>
+          <div class="text-[var(--bbs-fg-dim)]">{{ user.role }}</div>
+        </div>
+      } @else {
+        <div class="text-[var(--bbs-fg-dim)]">LOADING...</div>
+      }
+
+      <div class="flex gap-1">
+        <button (click)="switchLang('en')" class="bbs-button w-auto text-xs px-2 py-1">EN</button>
+        <button (click)="switchLang('ru')" class="bbs-button w-auto text-xs px-2 py-1">RU</button>
+        <button (click)="logout()" class="bbs-button w-auto text-xs px-2 py-1">
+          {{ 'DASHBOARD.LOGOUT' | translate }}
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="mt-6">
-    @if (currentUser(); as user) {
-      <p>{{ 'DASHBOARD.WELCOME' | translate }} <strong>{{ user.email }}</strong></p>
-      @if (user.role == "game_master") {<p>{{ 'DASHBOARD.ROLE' | translate }}: {{ user.role }}</p>}
-    } @else {
-      <p>{{ 'DASHBOARD.LOADING' | translate }}</p>
-    }
+  <!-- Сетка приложений-плиток -->
+  <main>
+    <p class="mb-3 text-sm text-[var(--bbs-fg-dim)]">APPLICATIONS</p>
+    <div class="app-grid">
+      @for (app of apps; track app.route) {
+        <a [routerLink]="app.route" class="app-tile">
+          <div class="app-icon">{{ app.icon }}</div>
+          <div class="app-label">{{ app.label }}</div>
+          <div class="app-desc">{{ app.description }}</div>
+        </a>
+      }
+    </div>
   </main>
 </div>

@@ -1,30 +1,63 @@
-<div class="flex min-h-screen items-center justify-center bg-gray-900">
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="w-full max-w-sm space-y-4 rounded bg-gray-800 p-6">
-    <h2 class="text-xl font-bold text-white">{{ 'LOGIN.TITLE' | translate }}</h2>
+<div class="bbs-crt flex min-h-screen items-center justify-center bg-[var(--bbs-bg)] p-4">
+  <div class="bbs-panel w-full max-w-md">
+    <!-- ASCII-логотип (заглушка) -->
+    <div class="bbs-logo-wrap">
+  <pre class="bbs-logo">
+    ███╗   ██╗██╗ ██████╗ ██╗  ██╗████████╗     ██████╗██╗████████╗██╗   ██╗
+    ████╗  ██║██║██╔════╝ ██║  ██║╚══██╔══╝    ██╔════╝██║╚══██╔══╝╚██╗ ██╔╝
+    ██╔██╗ ██║██║██║  ███╗███████║   ██║       ██║     ██║   ██║    ╚████╔╝
+    ██║╚██╗██║██║██║   ██║██╔══██║   ██║       ██║     ██║   ██║     ╚██╔╝
+    ██║ ╚████║██║╚██████╔╝██║  ██║   ██║       ╚██████╗██║   ██║      ██║
+    ╚═╝  ╚═══╝╚═╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝        ╚═════╝╚═╝   ╚═╝      ╚═╝
 
-    <div>
-      <input formControlName="email" type="email" [placeholder]="'LOGIN.EMAIL' | translate"
-             class="w-full rounded bg-gray-700 p-2 text-white" />
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <p class="text-sm text-red-400">Valid email required</p>
-      }
-    </div>
+    ██████╗ ██████╗ ███╗   ███╗██████╗  █████╗ ███╗   ██╗██╗ ██████╗  ███╗   ██╗
+    ██╔════╝██╔═══██╗████╗ ████║██╔══██╗██╔══██╗████╗  ██║██║██╔═══██╗████╗  ██║
+    ██║     ██║   ██║██╔████╔██║██████╔╝███████║██╔██╗ ██║██║██║   ██║██╔██╗ ██║
+    ██║     ██║   ██║██║╚██╔╝██║██╔═══╝ ██╔══██║██║╚██╗██║██║██║   ██║██║╚██╗██║
+    ╚██████╗╚██████╔╝██║ ╚═╝ ██║██║     ██║  ██║██║ ╚████║██║╚██████╔╝██║ ╚████║
+    ╚═════╝ ╚═════╝ ╚═╝     ╚═╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+  </pre>
+</div>
 
-    <div>
-      <input formControlName="password" type="password" [placeholder]="'LOGIN.PASSWORD' | translate"
-             class="w-full rounded bg-gray-700 p-2 text-white" />
-      @if (form.controls.password.touched && form.controls.password.invalid) {
-        <p class="text-sm text-red-400">Password required</p>
-      }
-    </div>
+    <h1 class="mb-1 text-center text-lg font-bold tracking-widest">
+      CYBERPUNK 2020 COMPANION
+    </h1>
+    <p class="mb-6 text-center text-xs text-[var(--bbs-fg-dim)]">
+      BBS TERMINAL · v0.1 · ZIGGURAT
+    </p>
 
-    @if (errorMessage()) {
-      <p class="text-sm text-red-400">{{ errorMessage() }}</p>
+    @if (isBooting()) {
+      <app-bbs-loader label="AUTHENTICATING..." />
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+        <div>
+          <label class="mb-1 block text-sm text-[var(--bbs-fg-dim)]">HANDLE (EMAIL)</label>
+          <input formControlName="email" type="email" class="bbs-input" placeholder="user@example.com" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="mt-1 text-xs text-[var(--bbs-error)]">INVALID HANDLE</p>
+          }
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm text-[var(--bbs-fg-dim)]">PASSCODE</label>
+          <input formControlName="password" type="password" class="bbs-input" placeholder="••••••••" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="mt-1 text-xs text-[var(--bbs-error)]">PASSCODE REQUIRED</p>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <p class="bbs-error text-sm">[!] {{ errorMessage() }}</p>
+        }
+
+        <button type="submit" [disabled]="isLoading()" class="bbs-button">
+          {{ isLoading() ? 'CONNECTING...' : '>> LOGIN' }}
+        </button>
+      </form>
     }
-    
 
-    <button type="submit" [disabled]="isLoading()" ...>
-      {{ isLoading() ? ('LOGIN.LOADING' | translate) : ('LOGIN.SUBMIT' | translate) }}
-    </button>
-  </form>
+    <p class="mt-6 text-center text-xs text-[var(--bbs-fg-dim)] bbs-cursor">
+      NIGHT CITY NET · 2019
+    </p>
+  </div>
 </div>

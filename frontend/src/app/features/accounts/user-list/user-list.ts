@@ -1,17 +1,16 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UsersService } from '../../../core/api/users';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserRead } from '../../../core/models/user.models';
-import { RouterLink } from '@angular/router';
-
 
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './user-list.html',
   styleUrl: './user-list.css'
 })
@@ -42,7 +41,7 @@ export class UserListComponent implements OnInit {
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.status === 403 ? 'Access denied' : 'Failed to load users');
+        this.errorMessage.set(err.status === 403 ? 'ACCESS DENIED' : 'FAILED TO LOAD USERS');
       }
     });
   }
@@ -51,18 +50,18 @@ export class UserListComponent implements OnInit {
     this.load();
   }
 
-  deleteUser(user: UserRead): void {
-    if (!confirm(`Delete ${user.email}?`)) return;
-    this.usersService.delete(user.id).subscribe({
-      next: () => this.users.update(list => list.filter(u => u.id !== user.id)),
-      error: () => this.errorMessage.set('Failed to delete user')
-    });
-  }
-
   changeRole(user: UserRead, newRole: string): void {
     this.usersService.updateRole(user.id, newRole).subscribe({
       next: (updated) => this.users.update(list => list.map(u => u.id === updated.id ? updated : u)),
-      error: () => this.errorMessage.set('Failed to change role')
+      error: () => this.errorMessage.set('FAILED TO CHANGE ROLE')
+    });
+  }
+
+  deleteUser(user: UserRead): void {
+    if (!confirm(`DELETE ${user.email}?`)) return;
+    this.usersService.delete(user.id).subscribe({
+      next: () => this.users.update(list => list.filter(u => u.id !== user.id)),
+      error: () => this.errorMessage.set('FAILED TO DELETE USER')
     });
   }
 }

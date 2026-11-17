@@ -1,28 +1,38 @@
-<div class="min-h-screen bg-gray-900 p-6 text-white">
-  <h1 class="mb-4 text-2xl font-bold">Create user</h1>
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
+  <a routerLink="/users" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← USERS</a>
+  <h1 class="mb-4 text-2xl font-bold tracking-widest">CREATE USER</h1>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="max-w-md space-y-4">
-    <input formControlName="email" type="email" placeholder="Email" class="w-full rounded bg-gray-700 p-2" />
-    <input formControlName="password" type="password" placeholder="Password (min 8)" class="w-full rounded bg-gray-700 p-2" />
-    <select formControlName="role" class="w-full rounded bg-gray-700 p-2">
-      <option value="nobody">nobody</option>
-      <option value="rockerboy">rockerboy</option>
-      <option value="solo">solo</option>
-      <option value="netrunner">netrunner</option>
-      <option value="tech">tech</option>
-      <option value="medtech">medtech</option>
-      <option value="media">media</option>
-      <option value="cop">cop</option>
-      <option value="corporate">corporate</option>
-      <option value="fixer">fixer</option>
-      <option value="nomad">nomad</option>
-      <option value="game_master">game_master</option>
-    </select>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="bbs-panel max-w-md space-y-3">
+    <div>
+      <label class="block text-sm text-[var(--bbs-fg-dim)]">EMAIL</label>
+      <input formControlName="email" type="email" class="bbs-input" />
+    </div>
+    <div>
+      <label class="block text-sm text-[var(--bbs-fg-dim)]">PASSWORD (MIN 8)</label>
+      <input formControlName="password" type="password" class="bbs-input" />
+    </div>
+    <div>
+      <label class="block text-sm text-[var(--bbs-fg-dim)]">ROLE</label>
+      <select formControlName="role" class="bbs-input">
+        <option value="nobody">nobody</option>
+        <option value="rockerboy">rockerboy</option>
+        <option value="solo">solo</option>
+        <option value="netrunner">netrunner</option>
+        <option value="tech">tech</option>
+        <option value="medtech">medtech</option>
+        <option value="media">media</option>
+        <option value="cop">cop</option>
+        <option value="corporate">corporate</option>
+        <option value="fixer">fixer</option>
+        <option value="nomad">nomad</option>
+        <option value="game_master">game_master</option>
+      </select>
+    </div>
 
-    @if (errorMessage()) { <p class="text-red-400">{{ errorMessage() }}</p> }
+    @if (errorMessage()) { <p class="bbs-error">{{ errorMessage() }}</p> }
 
-    <button type="submit" [disabled]="isLoading()" class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
-      {{ isLoading() ? 'Creating...' : 'Create' }}
+    <button type="submit" [disabled]="isLoading()" class="bbs-button">
+      {{ isLoading() ? 'CREATING...' : 'CREATE' }}
     </button>
   </form>
 </div>

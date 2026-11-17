@@ -1,36 +1,72 @@
-<div class="min-h-screen bg-gray-900 p-6 text-white">
-  <a routerLink="/" class="mb-4 inline-block text-blue-400">← Dashboard</a>
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
+  <a routerLink="/" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← DASHBOARD</a>
 
-  <div class="rounded-lg bg-gray-800 p-4">
-    <!-- Панель браузера -->
-    <div class="mb-4 flex gap-2">
-      <input [(ngModel)]="address" (keyup.enter)="go()"
-             placeholder="Enter site address (slug)"
-             class="flex-1 rounded bg-gray-700 p-2" />
-      <button (click)="go()" class="rounded bg-blue-600 px-4 py-2">Go</button>
+  <!-- Окно браузера -->
+  <div class="bbs-panel max-w-5xl mx-auto">
+    <!-- Вкладки -->
+    <div class="flex items-end gap-1 border-b border-[var(--bbs-fg-dim)] pb-1 mb-2 text-xs">
+      <div class="px-3 py-1 border border-[var(--bbs-fg)] border-b-0 bg-black">
+        {{ currentSite()?.title || 'NEW TAB' }}
+      </div>
+      <div class="px-3 py-1 border border-[var(--bbs-fg-dim)] border-b-0 text-[var(--bbs-fg-dim)]">
+        +
+      </div>
     </div>
 
-    <!-- Закладки -->
-    <div class="mb-4 flex flex-wrap gap-2">
-      @if (isLoading()) {
-        <p class="text-gray-400">Loading bookmarks...</p>
-      } @else if (errorMessage()) {
-        <p class="text-red-400">{{ errorMessage() }}</p>
-      } @else if (!bookmarks().length) {
-        <p class="text-gray-400">No sites yet</p>
-      } @else {
-        @for (b of bookmarks(); track b.id) {
-          <a [routerLink]="['/sites', b.slug]"
-             class="rounded bg-gray-700 px-3 py-1 text-sm hover:bg-gray-600">
-            {{ b.title }} <span class="text-gray-500">({{ b.address }})</span>
-          </a>
-        }
+    <!-- Адресная строка -->
+    <div class="flex items-center gap-1 mb-3">
+      <button (click)="back()" class="bbs-button w-auto px-2 py-1 text-xs">←</button>
+      <button (click)="forward()" class="bbs-button w-auto px-2 py-1 text-xs">→</button>
+      <button (click)="reload()" class="bbs-button w-auto px-2 py-1 text-xs">⟳</button>
+      <button (click)="goHome()" class="bbs-button w-auto px-2 py-1 text-xs">⌂</button>
+      <span class="text-xs text-[var(--bbs-fg-dim)] ml-1">http://</span>
+      <input [(ngModel)]="address" (keyup.enter)="go()"
+             placeholder="site.address"
+             class="bbs-input flex-1" />
+      <button (click)="go()" class="bbs-button w-auto px-3 py-1 text-xs">GO</button>
+      @if (isGameMaster()) {
+        <a routerLink="/sites/new" class="bbs-button w-auto px-2 py-1 text-xs">+ NEW SITE</a>
       }
     </div>
 
-    <!-- GM: создать -->
-    @if (isGameMaster()) {
-      <a routerLink="/sites/new" class="rounded bg-green-600 px-4 py-2 text-sm">+ New site</a>
-    }
+    <!-- Контент -->
+    <div class="min-h-[60vh]">
+      @if (isLoading()) {
+        <p>LOADING...</p>
+      } @else if (currentSite(); as s) {
+        <div class="mb-2 flex items-center justify-between border-b border-[var(--bbs-fg-dim)] pb-2">
+          <div>
+            <h1 class="text-xl font-bold">{{ s.title }}</h1>
+            <p class="text-xs text-[var(--bbs-fg-dim)]">{{ s.address }} · /{{ s.slug }}</p>
+          </div>
+          @if (isGameMaster()) {
+            <div class="space-x-1">
+              <a [routerLink]="['/sites', s.slug, 'edit']" class="bbs-button w-auto text-xs">EDIT</a>
+              <button (click)="deleteSite()" class="bbs-button w-auto text-xs">DEL</button>
+            </div>
+          }
+        </div>
+        <article class="prose prose-invert max-w-none" [innerHTML]="currentHtml()"></article>
+      } @else {
+        <!-- Стартовая страница браузера: закладки -->
+        <div class="text-center mt-8">
+          <p class="mb-4 text-[var(--bbs-fg-dim)]">BOOKMARKS</p>
+          @if (errorMessage()) {
+            <p class="bbs-error mb-4">{{ errorMessage() }}</p>
+          }
+          <div class="flex flex-wrap justify-center gap-2">
+            @for (b of bookmarks(); track b.id) {
+              <button (click)="navigate(b.slug)"
+                      class="bbs-button w-auto">
+                {{ b.title }} <span class="text-[var(--bbs-fg-dim)]">({{ b.address }})</span>
+              </button>
+            }
+          </div>
+          @if (!bookmarks().length) {
+            <p class="text-[var(--bbs-fg-dim)] mt-4">NO SITES YET</p>
+          }
+        </div>
+      }
+    </div>
   </div>
 </div>

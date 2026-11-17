@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { UsersService } from '../../../core/api/users';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserRead } from '../../../core/models/user.models';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-voice-reference',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './voice-reference.component.html',
   styleUrl: './voice-reference.component.css'
 })

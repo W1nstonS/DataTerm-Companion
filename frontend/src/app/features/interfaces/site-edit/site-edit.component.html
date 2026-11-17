@@ -1,33 +1,32 @@
-<div class="min-h-screen bg-gray-900 p-6 text-white">
-  <a routerLink="/sites" class="mb-4 inline-block text-blue-400">← Back to sites</a>
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
+  <a routerLink="/sites" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← SITES</a>
 
   @if (isLoading()) {
-    <p>Loading...</p>
+    <p>LOADING...</p>
   } @else {
-    <h1 class="mb-4 text-2xl font-bold">{{ isEdit() ? 'Edit site' : 'New site' }}</h1>
+    <h1 class="mb-4 text-2xl font-bold tracking-widest">{{ isEdit() ? 'EDIT SITE' : 'NEW SITE' }}</h1>
 
     <div class="grid max-w-5xl gap-4 md:grid-cols-2">
-      <div class="space-y-2">
-        <label class="block text-gray-400">Address</label>
-        <input [(ngModel)]="address" class="w-full rounded bg-gray-700 p-2" />
+      <div class="bbs-panel space-y-2">
+        <label class="block text-sm text-[var(--bbs-fg-dim)]">ADDRESS</label>
+        <input [(ngModel)]="address" class="bbs-input" />
 
-        <label class="block text-gray-400">Title</label>
-        <input [(ngModel)]="title" class="w-full rounded bg-gray-700 p-2" />
+        <label class="block text-sm text-[var(--bbs-fg-dim)]">TITLE</label>
+        <input [(ngModel)]="title" class="bbs-input" />
 
-        <label class="block text-gray-400">Content (Markdown)</label>
-        <textarea [(ngModel)]="contentMd" rows="20" class="w-full rounded bg-gray-700 p-2 font-mono text-sm"></textarea>
+        <label class="block text-sm text-[var(--bbs-fg-dim)]">CONTENT (MARKDOWN)</label>
+        <textarea [(ngModel)]="contentMd" rows="20" class="bbs-input font-mono text-sm"></textarea>
 
-        @if (errorMessage()) { <p class="text-red-400">{{ errorMessage() }}</p> }
+        @if (errorMessage()) { <p class="bbs-error">{{ errorMessage() }}</p> }
 
-        <button (click)="save()" [disabled]="isSaving()"
-                class="rounded bg-blue-600 px-4 py-2 disabled:opacity-50">
-          {{ isSaving() ? 'Saving...' : 'Save' }}
+        <button (click)="save()" [disabled]="isSaving()" class="bbs-button w-auto">
+          {{ isSaving() ? 'SAVING...' : 'SAVE' }}
         </button>
       </div>
 
       <div>
-        <p class="mb-2 text-gray-400">Preview</p>
-        <pre class="max-h-[600px] overflow-auto rounded bg-gray-800 p-4 text-sm whitespace-pre-wrap">{{ contentMd }}</pre>
+        <p class="mb-2 text-sm text-[var(--bbs-fg-dim)]">PREVIEW (RAW)</p>
+        <pre class="bbs-panel max-h-[600px] overflow-auto whitespace-pre-wrap text-sm">{{ contentMd }}</pre>
       </div>
     </div>
   }

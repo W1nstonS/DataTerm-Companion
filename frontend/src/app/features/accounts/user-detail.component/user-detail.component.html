@@ -1,101 +1,98 @@
-<div class="min-h-screen bg-gray-900 p-6 text-white">
-  <a routerLink="/users" class="mb-4 inline-block text-blue-400">← Back to users</a>
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
+  <a routerLink="/users" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← USERS</a>
 
   @if (isLoading()) {
-    <p>Loading...</p>
+    <p>LOADING...</p>
   } @else if (errorMessage()) {
-    <p class="text-red-400">{{ errorMessage() }}</p>
+    <p class="bbs-error">{{ errorMessage() }}</p>
   } @else if (user(); as u) {
-    <h1 class="mb-4 text-2xl font-bold">User #{{ u.id }}</h1>
-    <dl class="max-w-md space-y-2">
-      <div><dt class="text-gray-400">Email</dt><dd>{{ u.email }}</dd></div>
-      <div><dt class="text-gray-400">Role</dt><dd>{{ u.role }}</dd></div>
-      <div><dt class="text-gray-400">Created</dt><dd>{{ u.created_at | date:'medium' }}</dd></div>
-    </dl>
+    <h1 class="mb-4 text-2xl font-bold tracking-widest">USER #{{ u.id }}</h1>
 
-    <a [routerLink]="['/users', u.id, 'profile']"
-       class="mt-4 inline-block rounded bg-blue-600 px-4 py-2">Edit profile</a>
+    <div class="bbs-panel max-w-2xl space-y-2">
+      <dl class="space-y-1 text-sm">
+        <div><dt class="inline text-[var(--bbs-fg-dim)]">EMAIL: </dt><dd class="inline">{{ u.email }}</dd></div>
+        <div><dt class="inline text-[var(--bbs-fg-dim)]">ROLE: </dt><dd class="inline">{{ u.role }}</dd></div>
+        <div><dt class="inline text-[var(--bbs-fg-dim)]">CREATED: </dt><dd class="inline">{{ u.created_at | date:'medium' }}</dd></div>
+      </dl>
 
-    @if (isGameMaster() || auth.currentUser()?.role === 'cop') {
-      <a [routerLink]="['/users', u.id, 'dossier']"
-         class="mt-4 ml-2 inline-block rounded bg-yellow-600 px-4 py-2">Dossier</a>
-    }
-
-    @if (profile(); as p) {
-      <section class="mt-6">
-        <h2 class="mb-2 text-xl font-semibold">Profile</h2>
-        <dl class="max-w-md space-y-2">
-          <div><dt class="text-gray-400">Display name</dt><dd>{{ p.display_name || '—' }}</dd></div>
-          <div><dt class="text-gray-400">Address</dt><dd>{{ p.address || '—' }}</dd></div>
-        </dl>
-
-        @if (p.skills.length) {
-          <h3 class="mt-4 text-gray-400">Skills</h3>
-          <ul class="max-w-md space-y-1">
-            @for (s of p.skills; track s.skill_id) {
-              <li class="flex justify-between border-b border-gray-800 py-1">
-                <span>{{ s.display_name }} <span class="text-gray-500">({{ s.category }})</span></span>
-                <span>{{ s.level }}</span>
-              </li>
-            }
-          </ul>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <a [routerLink]="['/users', u.id, 'profile']" class="bbs-button w-auto text-xs">EDIT PROFILE</a>
+        @if (isGameMaster() || auth.currentUser()?.role === 'cop') {
+          <a [routerLink]="['/users', u.id, 'dossier']" class="bbs-button w-auto text-xs">DOSSIER</a>
         }
-
-        @if (p.stats.length) {
-          <h3 class="mt-4 text-gray-400">Stats</h3>
-          <ul class="max-w-md space-y-1">
-            @for (s of p.stats; track s.stat_id) {
-              <li class="flex justify-between border-b border-gray-800 py-1">
-                <span>{{ s.display_name }}</span>
-                <span>{{ s.value }}</span>
-              </li>
-            }
-          </ul>
-        }
-      </section>
-    }
-
-    @if (isGameMaster()) {
-      <div class="mt-6 space-y-3">
-        <div>
-          <label class="mr-2">Change role:</label>
-          <select [value]="u.role" (change)="changeRole($any($event.target).value)"
-                  class="rounded bg-gray-700 p-1">
-            <option value="nobody">nobody</option>
-            <option value="rockerboy">rockerboy</option>
-            <option value="solo">solo</option>
-            <option value="netrunner">netrunner</option>
-            <option value="tech">tech</option>
-            <option value="medtech">medtech</option>
-            <option value="media">media</option>
-            <option value="cop">cop</option>
-            <option value="corporate">corporate</option>
-            <option value="fixer">fixer</option>
-            <option value="nomad">nomad</option>
-            <option value="game_master">game_master</option>
-          </select>
-        </div>
-        <button (click)="deleteUser()" class="rounded bg-red-600 px-4 py-2">Delete user</button>
       </div>
-    }
 
-    @if (canChangePassword()) {
-      <section class="mt-8 max-w-md">
-        <h2 class="mb-2 text-xl font-semibold">Change password</h2>
-        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="space-y-2">
-          <input type="password" formControlName="new_password" placeholder="New password (min 8)"
-                 class="w-full rounded bg-gray-700 p-2" />
-          @if (passwordForm.controls.new_password.touched && passwordForm.controls.new_password.invalid) {
-            <p class="text-sm text-red-400">Password must be 8–128 characters</p>
+      @if (profile(); as p) {
+        <section class="mt-4 border-t border-[var(--bbs-fg-dim)] pt-3">
+          <h2 class="mb-2 font-bold tracking-widest">PROFILE</h2>
+          <p class="text-sm"><span class="text-[var(--bbs-fg-dim)]">DISPLAY NAME: </span>{{ p.display_name || '—' }}</p>
+          <p class="text-sm"><span class="text-[var(--bbs-fg-dim)]">ADDRESS: </span>{{ p.address || '—' }}</p>
+
+          @if (p.skills.length) {
+            <h3 class="mt-3 text-sm text-[var(--bbs-fg-dim)]">SKILLS</h3>
+            <ul class="text-sm">
+              @for (s of p.skills; track s.skill_id) {
+                <li class="flex justify-between border-b border-[var(--bbs-fg-dim)] py-1">
+                  <span>{{ s.display_name }} <span class="text-[var(--bbs-fg-dim)]">({{ s.category }})</span></span>
+                  <span>{{ s.level }}</span>
+                </li>
+              }
+            </ul>
           }
-          @if (passwordError()) { <p class="text-red-400">{{ passwordError() }}</p> }
-          @if (passwordSuccess()) { <p class="text-green-400">{{ passwordSuccess() }}</p> }
-          <button type="submit" [disabled]="isSavingPassword()"
-                  class="rounded bg-purple-600 px-4 py-2 disabled:opacity-50">
-            {{ isSavingPassword() ? 'Saving...' : 'Change password' }}
-          </button>
-        </form>
-      </section>
-    }
+
+          @if (p.stats.length) {
+            <h3 class="mt-3 text-sm text-[var(--bbs-fg-dim)]">STATS</h3>
+            <ul class="text-sm">
+              @for (s of p.stats; track s.stat_id) {
+                <li class="flex justify-between border-b border-[var(--bbs-fg-dim)] py-1">
+                  <span>{{ s.display_name }}</span>
+                  <span>{{ s.value }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      @if (isGameMaster()) {
+        <div class="mt-4 space-y-2 border-t border-[var(--bbs-fg-dim)] pt-3">
+          <div>
+            <label class="mr-2 text-sm text-[var(--bbs-fg-dim)]">CHANGE ROLE:</label>
+            <select [value]="u.role" (change)="changeRole($any($event.target).value)" class="bbs-input w-auto text-sm">
+              <option value="nobody">nobody</option>
+              <option value="rockerboy">rockerboy</option>
+              <option value="solo">solo</option>
+              <option value="netrunner">netrunner</option>
+              <option value="tech">tech</option>
+              <option value="medtech">medtech</option>
+              <option value="media">media</option>
+              <option value="cop">cop</option>
+              <option value="corporate">corporate</option>
+              <option value="fixer">fixer</option>
+              <option value="nomad">nomad</option>
+              <option value="game_master">game_master</option>
+            </select>
+          </div>
+          <button (click)="deleteUser()" class="bbs-button w-auto text-xs">DELETE USER</button>
+        </div>
+      }
+
+      @if (canChangePassword()) {
+        <section class="mt-4 border-t border-[var(--bbs-fg-dim)] pt-3">
+          <h2 class="mb-2 font-bold tracking-widest">CHANGE PASSWORD</h2>
+          <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="space-y-2">
+            <input type="password" formControlName="new_password" placeholder="NEW PASSWORD (MIN 8)" class="bbs-input" />
+            @if (passwordForm.controls.new_password.touched && passwordForm.controls.new_password.invalid) {
+              <p class="bbs-error text-xs">PASSWORD MUST BE 8–128 CHARACTERS</p>
+            }
+            @if (passwordError()) { <p class="bbs-error text-xs">{{ passwordError() }}</p> }
+            @if (passwordSuccess()) { <p class="text-xs">{{ passwordSuccess() }}</p> }
+            <button type="submit" [disabled]="isSavingPassword()" class="bbs-button w-auto text-xs">
+              {{ isSavingPassword() ? 'SAVING...' : 'CHANGE PASSWORD' }}
+            </button>
+          </form>
+        </section>
+      }
+    </div>
   }
 </div>
