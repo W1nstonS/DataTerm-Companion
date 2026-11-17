@@ -65,20 +65,6 @@ html, body {
   position: relative;
   overflow: hidden;
 }
-.bbs-crt::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.15) 3px,
-    rgba(0, 0, 0, 0.15) 4px
-  );
-  pointer-events: none;
-  z-index: 10;
-}
 
 /* Поля ввода */
 .bbs-input {
@@ -205,3 +191,33 @@ html, body {
 *::-webkit-scrollbar-corner {
   background: #000;
 }
+
+
+.screen-glitch-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none; /* Чтобы не блокировать клики по сайту */
+  z-index: 9999;
+  backdrop-filter: hue-rotate(140deg) contrast(1.4);
+  animation: slice-glitch-overlay 8s steps(1) infinite;
+}
+
+@keyframes slice-glitch-overlay {
+  0%, 90%, 97%, 100% {
+    clip-path: inset(0 0 100% 0); /* Полностью скрыт в покое */
+    transform: translateX(0);
+  }
+  91% {
+    clip-path: inset(35% 0 55% 0);
+    transform: translateX(20px);
+  }
+  93% {
+    clip-path: inset(65% 0 25% 0);
+    transform: translateX(-20px);
+  }
+  95% {
+    clip-path: inset(15% 0 75% 0);
+    transform: translateX(10px);
+  }
+}
+

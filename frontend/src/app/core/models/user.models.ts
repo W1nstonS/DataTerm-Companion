@@ -192,3 +192,27 @@ export interface MiniSiteUpdate {
   title?: string | null;
   content_md?: string | null;
 }
+
+export interface InterfaceSlotRead {
+  payload: Record<string, any>;
+}
+
+export interface InterfaceSlotUpdate {
+  payload: Record<string, any>;
+}
+
+export interface WsSlotUpdated {
+  type: 'slot_updated';
+  user_id: number;
+  payload: Record<string, any>;
+}
+
+export interface AppNotification {
+  id: string;
+  kind: 'message' | 'slot';
+  title: string;
+  body: string;
+  route?: string;
+  queryParams?: Record<string, any>;
+  createdAt: number;
+}

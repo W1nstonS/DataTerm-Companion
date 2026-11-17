@@ -1,0 +1,159 @@
+/* Адресная строка */
+.browser-address-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: nowrap;
+}
+.browser-nav-btn {
+  width: auto;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+.browser-scheme {
+  font-size: 0.75rem;
+  color: var(--bbs-fg-dim);
+  flex-shrink: 0;
+}
+.browser-url-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+.browser-go-btn {
+  width: auto;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@keyframes spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+.browser-nav-btn.reloading {
+  animation: spin 0.6s linear;
+}
+
+/* Обёртка для сырого текста во время "загрузки" */
+.site-raw-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--bbs-fg-dim);
+  background: #000;
+  padding: 0.75rem;
+  box-sizing: border-box;
+}
+
+.site-raw {
+  font-family: 'Courier New', 'Consolas', 'Lucida Console', monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre;
+  background: transparent;
+  color: var(--bbs-fg);
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-height: 200px;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Финальный HTML после загрузки */
+.site-html {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.site-html * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.site-html :is(h1, h2, h3, h4) {
+  font-weight: bold;
+  margin: 0.5rem 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+.site-html :is(p, ul, ol, blockquote) {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+.site-html a {
+  color: var(--bbs-accent);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.site-html ul, .site-html ol {
+  margin-left: 1.5rem;
+  padding-left: 0.5rem;
+}
+.site-html img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--bbs-fg-dim);
+}
+.site-html table {
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+/* Инлайн-код вне <pre> */
+.site-html :not(pre) > code {
+  background: #001a00;
+  padding: 0 4px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  white-space: normal;
+}
+
+/* Блок кода: без скролла, шрифт подбирается из компонента */
+.site-html pre,
+.bbs-crt .site-html pre {
+  box-sizing: border-box;
+  max-width: 100% !important;
+  width: 100% !important;
+  background: #001a00;
+  padding: 0.75rem;
+  border: 1px solid var(--bbs-fg-dim);
+  font-family: 'Courier New', 'Consolas', 'Lucida Console', monospace;
+  font-size: 14px;
+  white-space: pre;
+  overflow: hidden;
+  display: block;
+  margin: 0.5rem 0;
+}
+
+.site-html pre code {
+  display: block;
+  background: transparent;
+  padding: 0;
+  white-space: pre;
+  font-family: inherit;
+  font-size: inherit !important;
+  overflow: hidden;
+}
+
+/* Мобильная адаптация адресной строки */
+@media (max-width: 600px) {
+  .browser-address-bar {
+    flex-wrap: wrap;
+  }
+  .browser-url-input {
+    order: 10;
+    flex: 1 1 100%;
+    margin-top: 0.25rem;
+  }
+}

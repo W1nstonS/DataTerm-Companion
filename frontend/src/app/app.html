@@ -1,1 +1,47 @@
-<router-outlet />
+<!-- Весь интерфейс внутри одного контейнера -->
+<div
+  class="min-h-screen"
+  [style.filter]="isGlitching() ? 'url(#cyberpunk-glitch)' : 'none'">
+  <router-outlet />
+  <app-slot-panel />
+  <app-notification-toast />
+</div>
+
+<!-- Скрытый SVG-движок глитча -->
+<svg class="pointer-events-none fixed h-0 w-0">
+  <defs>
+    <filter id="cyberpunk-glitch" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence
+        id="glitch-turbulence"
+        type="fractalNoise"
+        baseFrequency="0.002 0.18"
+        numOctaves="1"
+        result="noise" />
+
+      <feDisplacementMap
+        id="glitch-displacement"
+        in="SourceGraphic"
+        in2="noise"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+        result="displaced" />
+
+      <feOffset in="displaced" dx="-6" dy="0" result="red-shift" />
+      <feColorMatrix in="red-shift" type="matrix"
+        values="1 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 1 0" result="red" />
+
+      <feOffset in="displaced" dx="6" dy="0" result="cyan-shift" />
+      <feColorMatrix in="cyan-shift" type="matrix"
+        values="0 0 0 0 0
+                0 1 0 0 0
+                0 0 1 0 0
+                0 0 0 1 0" result="cyan" />
+
+      <feBlend in="red" in2="cyan" mode="screen" />
+    </filter>
+  </defs>
+</svg>

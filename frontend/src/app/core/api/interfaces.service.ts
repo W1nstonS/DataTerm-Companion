@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { DecryptRequest, FileUploadResponse } from '../models/user.models';
+import { InterfaceSlotRead, InterfaceSlotUpdate } from '../models/user.models';
 
 @Injectable({ providedIn: 'root' })
 export class InterfacesService {
@@ -35,5 +36,17 @@ export class InterfacesService {
   // GM: идеальная расшифровка по file_id
   decryptAsGm(fileId: number): Observable<Blob> {
     return this.http.get(`/api/interfaces/files/${fileId}/decrypt-gm`, { responseType: 'blob' });
+  }
+
+  getMySlot(): Observable<InterfaceSlotRead> {
+    return this.http.get<InterfaceSlotRead>('/api/interfaces/me');
+  }
+
+  getUserSlot(userId: number): Observable<InterfaceSlotRead> {
+    return this.http.get<InterfaceSlotRead>(`/api/interfaces/users/${userId}`);
+  }
+
+  writeUserSlot(userId: number, payload: Record<string, any>): Observable<InterfaceSlotRead> {
+    return this.http.put<InterfaceSlotRead>(`/api/interfaces/users/${userId}`, { payload });
   }
 }

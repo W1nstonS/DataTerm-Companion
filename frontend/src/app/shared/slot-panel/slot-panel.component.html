@@ -1,0 +1,39 @@
+@if (visible()) {
+  <div class="slot-panel" [class.open]="isOpen()">
+    <button (click)="toggle()" class="slot-toggle bbs-button">
+      {{ isOpen() ? 'SLOT »' : '« SLOT' }}
+    </button>
+
+    <div class="slot-content">
+      @if (isLoading()) {
+        <p class="text-sm">LOADING...</p>
+      } @else if (errorMessage()) {
+        <p class="bbs-error text-sm">{{ errorMessage() }}</p>
+      } @else if (payload(); as p) {
+        <h3 class="font-bold tracking-widest mb-2">ACTIVE SLOT</h3>
+        <div class="space-y-2 text-sm">
+          @if (p['type']) {
+            <div class="text-xs text-[var(--bbs-fg-dim)] uppercase">{{ p['type'] }}</div>
+          }
+          @if (p['title']) {
+            <div class="font-bold text-base">{{ p['title'] }}</div>
+          }
+          @if (p['text']) {
+            <p class="whitespace-pre-wrap">{{ p['text'] }}</p>
+          }
+          @if (p['file_url']) {
+            <a [href]="p['file_url']" target="_blank" rel="noopener"
+               class="text-[var(--bbs-accent)] underline break-all">
+              {{ p['file_url'] }}
+            </a>
+          }
+          @if (!p['title'] && !p['text'] && !p['file_url']) {
+            <p class="text-[var(--bbs-fg-dim)]">EMPTY</p>
+          }
+        </div>
+      } @else {
+        <p class="text-sm text-[var(--bbs-fg-dim)]">EMPTY</p>
+      }
+    </div>
+  </div>
+}

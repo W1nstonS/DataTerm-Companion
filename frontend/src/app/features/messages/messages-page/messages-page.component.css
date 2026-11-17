@@ -68,3 +68,10 @@
   .hidden-mobile { display: none !important; }
   .mobile-only { display: inline-block; }
 }
+
+.message-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;   /* переносит длинные URL */
+  word-break: break-all;     /* разрывает даже слова без пробелов */
+  max-width: 100%;
+}

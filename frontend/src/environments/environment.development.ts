@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  wsUrl: 'ws://localhost:4200/api/messages/ws'
+  wsUrl: 'ws://192.168.1.194:4200/api/messages/ws'
 };

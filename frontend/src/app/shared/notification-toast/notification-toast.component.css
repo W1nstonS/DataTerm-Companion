@@ -1,0 +1,45 @@
+.toast-stack {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 9999;          /* выше slot-panel (900) и любых других */
+  max-width: 320px;
+  pointer-events: none;   /* чтобы не блокировать клики по странице, если пусто */
+}
+
+.toast {
+  pointer-events: auto;   /* но сами тосты кликабельны */
+  cursor: pointer;
+  background: #000;
+  border: 1px solid var(--bbs-fg);
+  padding: 0.5rem;
+  box-shadow: 0 0 8px rgba(51, 255, 51, 0.3);
+}
+
+.toast:hover {
+  background: #001a00;
+}
+
+@media (max-width: 600px) {
+  .toast-stack {
+    top: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    max-width: none;
+    gap: 0.25rem;
+    z-index: 9999;
+  }
+
+  .toast {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .toast .text-xs { font-size: 0.65rem; }
+  .toast .text-sm { font-size: 0.7rem; }
+  .toast .font-bold { font-size: 0.8rem; }
+  .toast .bbs-button { font-size: 0.65rem; padding: 0 0.25rem; }
+}

@@ -101,7 +101,7 @@
                       <p class="text-xs text-[var(--bbs-fg-dim)]">LOADING AUDIO...</p>
                     }
                   } @else {
-                    <p class="whitespace-pre-wrap">{{ m.text || '—' }}</p>
+                    <p class="message-text">{{ m.text || '—' }}</p>
                   }
 
                   <span class="text-xs text-[var(--bbs-fg-dim)]">{{ m.created_at | date:'short' }}</span>

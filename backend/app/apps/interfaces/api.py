@@ -20,6 +20,9 @@ from app.apps.interfaces import crypto, noise, service
 from app.apps.interfaces.models import EncryptedFile, MiniSite
 from app.apps.interfaces.schemas import DecryptRequest, FileUploadResponse
 
+from app.apps.messages import ws as ws_manager
+from app.db.redis import get_redis
+
 router = APIRouter(prefix="/interfaces", tags=["Interfaces"])
 
 UPLOAD_DIR = "uploads"
@@ -397,3 +400,24 @@ async def delete_site(
         raise HTTPException(404, "Site not found")
     await db.delete(site)
     await db.commit()
+
+async def write_user_slot(
+    user_id: int,
+    payload: InterfaceSlotUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    slot = await service.set_slot(db, user_id=user_id, payload=payload.payload)
+
+    await ws_manager.publish_event(
+        get_redis(),
+        {
+            "target_user_id": user_id,   # кому именно обновить слот
+            "payload": {
+                "type": "slot_updated",
+                "user_id": user_id,
+                "payload": slot.payload,
+            },
+        },
+    )
+    return slot

@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Subject, Observable, take } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { environment } from '../../../environments/environment';
-import { WsNewMessage, WsTicket, WsTyping } from '../models/user.models';
+import { WsNewMessage, WsTicket, WsTyping, WsSlotUpdated } from '../models/user.models';
 
 @Injectable({ providedIn: 'root' })
 export class WebsocketService {
@@ -57,9 +57,11 @@ export class WebsocketService {
         try {
           const data = JSON.parse(event.data);
           if (data.type === 'new_message') {
-            this.newMessageSubject.next(data as WsNewMessage);
+            this.newMessageSubject.next(data);
           } else if (data.type === 'typing') {
-            this.typingSubject.next(data as WsTyping);
+            this.typingSubject.next(data);
+          } else if (data.type === 'slot_updated') {
+            this.slotSubject.next(data);
           }
         } catch { /* ignore */ }
       });
@@ -102,4 +104,11 @@ export class WebsocketService {
       this.ws.send(JSON.stringify(data));
     }
   }
+
+  private slotSubject = new Subject<WsSlotUpdated>();
+
+  onSlotUpdated(): Observable<WsSlotUpdated> {
+    return this.slotSubject.asObservable();
+  }
+
 }

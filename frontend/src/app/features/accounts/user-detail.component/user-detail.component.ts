@@ -1,15 +1,16 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UsersService } from '../../../core/api/users';
+import { InterfacesService } from '../../../core/api/interfaces.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserRead, CharacterProfileRead } from '../../../core/models/user.models';
 
 @Component({
   selector: 'app-user-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.css'
 })
@@ -18,6 +19,7 @@ export class UserDetailComponent implements OnInit {
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private usersService = inject(UsersService);
+  private interfaces = inject(InterfacesService);
   auth = inject(AuthService);
 
   user = signal<UserRead | null>(null);
@@ -25,6 +27,16 @@ export class UserDetailComponent implements OnInit {
   isLoading = signal(true);
   errorMessage = signal('');
 
+  // Слот (GM)
+  slotType = 'chip';
+  slotTitle = '';
+  slotText = '';
+  slotFileUrl = '';
+  slotError = signal('');
+  slotSuccess = signal('');
+  isSavingSlot = signal(false);
+
+  // Смена пароля
   passwordForm = this.fb.nonNullable.group({
     new_password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]]
   });
@@ -51,8 +63,9 @@ export class UserDetailComponent implements OnInit {
           next: (user) => {
             this.user.set(user);
             this.loadProfile(id);
+            if (this.isGameMaster()) this.loadSlot(id);
           },
-          error: (err) => {
+          error: (err: any) => {
             this.isLoading.set(false);
             this.errorMessage.set(err.status === 404 ? 'User not found' : 'Failed to load user');
           }
@@ -71,7 +84,7 @@ export class UserDetailComponent implements OnInit {
         this.profile.set(p);
         this.isLoading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         if (err.status !== 404) {
           this.errorMessage.set('Failed to load profile');
         }
@@ -80,6 +93,49 @@ export class UserDetailComponent implements OnInit {
     });
   }
 
+  private loadSlot(userId: number): void {
+  this.interfaces.getUserSlot(userId).subscribe({
+    next: (res) => {
+      const p = res.payload ?? {};
+      this.slotType = p['type'] ?? 'chip';
+      this.slotTitle = p['title'] ?? '';
+      this.slotText = p['text'] ?? '';
+      this.slotFileUrl = p['file_url'] ?? '';
+    },
+    error: (err: any) => {
+      if (err.status !== 404) this.slotError.set('FAILED TO LOAD SLOT');
+      // при 404 оставляем пустые поля — GM заполнит
+    }
+  });
+}
+
+saveSlot(): void {
+  const u = this.user();
+  if (!u) return;
+  this.isSavingSlot.set(true);
+  this.slotError.set('');
+  this.slotSuccess.set('');
+
+  const payload: Record<string, any> = {
+    type: this.slotType,
+    title: this.slotTitle,
+    text: this.slotText
+  };
+  if (this.slotFileUrl.trim()) payload['file_url'] = this.slotFileUrl.trim();
+
+  this.interfaces.writeUserSlot(u.id, payload).subscribe({
+    next: () => {
+      this.isSavingSlot.set(false);
+      this.slotSuccess.set('SLOT SAVED');
+    },
+    error: (err: any) => {
+      this.isSavingSlot.set(false);
+      this.slotError.set(err.error?.detail || 'FAILED TO SAVE');
+    }
+  });
+}
+
+  // --- Роль / удаление ---
   changeRole(newRole: string): void {
     const u = this.user();
     if (!u) return;
@@ -99,6 +155,7 @@ export class UserDetailComponent implements OnInit {
     });
   }
 
+  // --- Пароль ---
   changePassword(): void {
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
@@ -114,18 +171,18 @@ export class UserDetailComponent implements OnInit {
     this.usersService.changePassword(u.id, this.passwordForm.getRawValue().new_password).subscribe({
       next: () => {
         this.isSavingPassword.set(false);
-        this.passwordSuccess.set('Password changed');
+        this.passwordSuccess.set('PASSWORD CHANGED');
         this.passwordForm.reset();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.isSavingPassword.set(false);
         if (err.status === 403) {
-          this.passwordError.set('Access denied');
+          this.passwordError.set('ACCESS DENIED');
         } else if (err.status === 422) {
           const d = err.error?.detail;
-          this.passwordError.set(Array.isArray(d) ? d.map((x: any) => x.msg).join(', ') : 'Validation error');
+          this.passwordError.set(Array.isArray(d) ? d.map((x: any) => x.msg).join(', ') : 'VALIDATION ERROR');
         } else {
-          this.passwordError.set(err.error?.detail || 'Failed to change password');
+          this.passwordError.set(err.error?.detail || 'FAILED TO CHANGE PASSWORD');
         }
       }
     });

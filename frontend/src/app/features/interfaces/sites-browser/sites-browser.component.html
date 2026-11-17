@@ -1,31 +1,28 @@
 <div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
   <a routerLink="/" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← DASHBOARD</a>
 
-  <!-- Окно браузера -->
   <div class="bbs-panel max-w-5xl mx-auto">
     <!-- Вкладки -->
     <div class="flex items-end gap-1 border-b border-[var(--bbs-fg-dim)] pb-1 mb-2 text-xs">
       <div class="px-3 py-1 border border-[var(--bbs-fg)] border-b-0 bg-black">
         {{ currentSite()?.title || 'NEW TAB' }}
       </div>
-      <div class="px-3 py-1 border border-[var(--bbs-fg-dim)] border-b-0 text-[var(--bbs-fg-dim)]">
-        +
-      </div>
+      <div class="px-3 py-1 border border-[var(--bbs-fg-dim)] border-b-0 text-[var(--bbs-fg-dim)]">+</div>
     </div>
 
     <!-- Адресная строка -->
-    <div class="flex items-center gap-1 mb-3">
-      <button (click)="back()" class="bbs-button w-auto px-2 py-1 text-xs">←</button>
-      <button (click)="forward()" class="bbs-button w-auto px-2 py-1 text-xs">→</button>
-      <button (click)="reload()" class="bbs-button w-auto px-2 py-1 text-xs">⟳</button>
-      <button (click)="goHome()" class="bbs-button w-auto px-2 py-1 text-xs">⌂</button>
-      <span class="text-xs text-[var(--bbs-fg-dim)] ml-1">http://</span>
+    <div class="browser-address-bar">
+      <button (click)="back()" class="bbs-button browser-nav-btn">←</button>
+      <button (click)="forward()" class="bbs-button browser-nav-btn">→</button>
+      <button (click)="reload()" class="bbs-button browser-nav-btn" [class.reloading]="isReloading()">⟳</button>
+      <button (click)="goHome()" class="bbs-button browser-nav-btn">⌂</button>
+      <span class="browser-scheme">http://</span>
       <input [(ngModel)]="address" (keyup.enter)="go()"
              placeholder="site.address"
-             class="bbs-input flex-1" />
-      <button (click)="go()" class="bbs-button w-auto px-3 py-1 text-xs">GO</button>
+             class="bbs-input browser-url-input" />
+      <button (click)="go()" class="bbs-button browser-go-btn">GO</button>
       @if (isGameMaster()) {
-        <a routerLink="/sites/new" class="bbs-button w-auto px-2 py-1 text-xs">+ NEW SITE</a>
+        <a routerLink="/sites/new" class="bbs-button browser-go-btn">+ NEW</a>
       }
     </div>
 
@@ -46,9 +43,22 @@
             </div>
           }
         </div>
-        <article class="prose prose-invert max-w-none" [innerHTML]="currentHtml()"></article>
+
+        @if (isReloading()) {
+          <p class="text-xs text-[var(--bbs-fg-dim)] mb-1">RELOADING...</p>
+        }
+
+        <div #siteContent class="site-content">
+          @if (isTyping()) {
+            <div class="site-raw-wrap">
+              <pre class="site-raw">{{ visibleLines().join('\n') }}<span class="bbs-cursor"></span></pre>
+            </div>
+          } @else {
+            <div class="site-html" [innerHTML]="renderedHtml()"></div>
+          }
+        </div>
       } @else {
-        <!-- Стартовая страница браузера: закладки -->
+        <!-- Стартовая страница с закладками -->
         <div class="text-center mt-8">
           <p class="mb-4 text-[var(--bbs-fg-dim)]">BOOKMARKS</p>
           @if (errorMessage()) {
@@ -56,8 +66,7 @@
           }
           <div class="flex flex-wrap justify-center gap-2">
             @for (b of bookmarks(); track b.id) {
-              <button (click)="navigate(b.slug)"
-                      class="bbs-button w-auto">
+              <button (click)="navigate(b.slug)" class="bbs-button w-auto">
                 {{ b.title }} <span class="text-[var(--bbs-fg-dim)]">({{ b.address }})</span>
               </button>
             }
