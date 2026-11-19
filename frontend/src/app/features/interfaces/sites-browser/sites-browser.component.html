@@ -1,11 +1,13 @@
 <div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
-  <a routerLink="/" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← DASHBOARD</a>
+  <a routerLink="/" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">
+    {{ 'SITES.BACK_DASHBOARD' | translate }}
+  </a>
 
   <div class="bbs-panel max-w-5xl mx-auto">
     <!-- Вкладки -->
     <div class="flex items-end gap-1 border-b border-[var(--bbs-fg-dim)] pb-1 mb-2 text-xs">
       <div class="px-3 py-1 border border-[var(--bbs-fg)] border-b-0 bg-black">
-        {{ currentSite()?.title || 'NEW TAB' }}
+        {{ currentSite()?.title || ('SITES.NEW_TAB' | translate) }}
       </div>
       <div class="px-3 py-1 border border-[var(--bbs-fg-dim)] border-b-0 text-[var(--bbs-fg-dim)]">+</div>
     </div>
@@ -20,16 +22,18 @@
       <input [(ngModel)]="address" (keyup.enter)="go()"
              placeholder="site.address"
              class="bbs-input browser-url-input" />
-      <button (click)="go()" class="bbs-button browser-go-btn">GO</button>
+      <button (click)="go()" class="bbs-button browser-go-btn">
+        {{ 'SITES.GO' | translate }}
+      </button>
       @if (isGameMaster()) {
-        <a routerLink="/sites/new" class="bbs-button browser-go-btn">+ NEW</a>
+        <a routerLink="/sites/new" class="bbs-button browser-go-btn">{{ 'SITES.NEW' | translate }}</a>
       }
     </div>
 
     <!-- Контент -->
     <div class="min-h-[60vh]">
       @if (isLoading()) {
-        <p>LOADING...</p>
+        <p>{{ 'SITES.LOADING' | translate }}</p>
       } @else if (currentSite(); as s) {
         <div class="mb-2 flex items-center justify-between border-b border-[var(--bbs-fg-dim)] pb-2">
           <div>
@@ -38,14 +42,20 @@
           </div>
           @if (isGameMaster()) {
             <div class="space-x-1">
-              <a [routerLink]="['/sites', s.slug, 'edit']" class="bbs-button w-auto text-xs">EDIT</a>
-              <button (click)="deleteSite()" class="bbs-button w-auto text-xs">DEL</button>
+              <a [routerLink]="['/sites', s.slug, 'edit']" class="bbs-button w-auto text-xs">
+                {{ 'SITES.EDIT' | translate }}
+              </a>
+              <button (click)="deleteSite()" class="bbs-button w-auto text-xs">
+                {{ 'SITES.DEL' | translate }}
+              </button>
             </div>
           }
         </div>
 
         @if (isReloading()) {
-          <p class="text-xs text-[var(--bbs-fg-dim)] mb-1">RELOADING...</p>
+          <p class="text-xs text-[var(--bbs-fg-dim)] mb-1">
+            {{ 'SITES.RELOADING' | translate }}
+          </p>
         }
 
         <div #siteContent class="site-content">
@@ -60,7 +70,9 @@
       } @else {
         <!-- Стартовая страница с закладками -->
         <div class="text-center mt-8">
-          <p class="mb-4 text-[var(--bbs-fg-dim)]">BOOKMARKS</p>
+          <p class="mb-4 text-[var(--bbs-fg-dim)]">
+            {{ 'SITES.BOOKMARKS' | translate }}
+          </p>
           @if (errorMessage()) {
             <p class="bbs-error mb-4">{{ errorMessage() }}</p>
           }
@@ -72,7 +84,9 @@
             }
           </div>
           @if (!bookmarks().length) {
-            <p class="text-[var(--bbs-fg-dim)] mt-4">NO SITES YET</p>
+            <p class="text-[var(--bbs-fg-dim)] mt-4">
+              {{ 'SITES.NO_SITES' | translate }}
+            </p>
           }
         </div>
       }

@@ -40,7 +40,6 @@
   flex-shrink: 0;
 }
 
-/* Кнопка "новое сообщение" */
 .new-message-btn {
   position: absolute;
   bottom: 0.5rem;
@@ -50,6 +49,8 @@
   z-index: 5;
   white-space: nowrap;
 }
+
+.bbs-button {width: 50%;}
 
 .mobile-only { display: none; }
 
@@ -74,4 +75,14 @@
   overflow-wrap: anywhere;   /* переносит длинные URL */
   word-break: break-all;     /* разрывает даже слова без пробелов */
   max-width: 100%;
+}
+
+.message-mine {
+  border-left: 3px solid var(--bbs-fg);
+  background: #001a00;
+}
+
+.message-theirs {
+  border-left: 3px solid var(--bbs-fg-dim);
+  background: #050505;
 }

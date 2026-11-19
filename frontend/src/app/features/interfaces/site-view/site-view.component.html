@@ -1,5 +1,6 @@
 <div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
-  <a routerLink="/sites" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← SITES</a>
+  <a routerLink="/sites" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">
+    {{'SITES.BACK_SITES' | translate}}</a>
 
   @if (isLoading()) {
     <p>LOADING...</p>
@@ -13,8 +14,8 @@
       </div>
       @if (isGameMaster()) {
         <div class="space-x-1">
-          <a [routerLink]="['/sites', s.slug, 'edit']" class="bbs-button w-auto text-xs">EDIT</a>
-          <button (click)="deleteSite()" class="bbs-button w-auto text-xs">DELETE</button>
+          <a [routerLink]="['/sites', s.slug, 'edit']" class="bbs-button w-auto text-xs">{{'SITES.EDIT' | translate}}</a>
+          <button (click)="deleteSite()" class="bbs-button w-auto text-xs">{{'SITES.DELETE' | translate}}</button>
         </div>
       }
     </div>

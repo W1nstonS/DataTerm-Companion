@@ -18,6 +18,27 @@ html, body {
   font-size: 15px;
   letter-spacing: 0.5px;
 }
+/* CRT-полосы на весь экран */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(51, 65, 255, 0) 0px,
+    rgba(51, 65, 255, 0) 2px,
+    rgba(51, 65, 255, 0.08) 3px,
+    rgba(51, 65, 255, 0.08) 4px
+  );
+  animation: crt-scroll 8s linear infinite;
+}
+
+@keyframes crt-scroll {
+  from { background-position: 0 0; }
+  to   { background-position: 0 8px; }
+}
 
 /* Мигающий курсор */
 @keyframes blink {
@@ -219,5 +240,7 @@ html, body {
     clip-path: inset(15% 0 75% 0);
     transform: translateX(10px);
   }
+
+
 }
 

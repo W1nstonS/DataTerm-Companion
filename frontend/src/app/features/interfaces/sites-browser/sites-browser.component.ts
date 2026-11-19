@@ -10,17 +10,19 @@ import DOMPurify from 'dompurify';
 import { SitesService } from '../../../core/api/sites.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MiniSiteListItem, MiniSiteRead } from '../../../core/models/user.models';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-sites-browser',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './sites-browser.component.html',
   styleUrl: './sites-browser.component.css'
 })
 export class SitesBrowserComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   private sitesService = inject(SitesService);
   private auth = inject(AuthService);
+  private translate = inject(TranslateService)
 
   @ViewChild('siteContent') private siteContent?: ElementRef<HTMLDivElement>;
 
@@ -128,7 +130,7 @@ export class SitesBrowserComponent implements OnInit, OnDestroy, AfterViewChecke
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('FAILED TO LOAD SITES');
+        this.errorMessage.set('SITES.FAILED_TO_LOAD');
       }
     });
   }
@@ -156,7 +158,7 @@ export class SitesBrowserComponent implements OnInit, OnDestroy, AfterViewChecke
         this.historyIndex = this.history.length - 1;
       },
       error: (err: any) => {
-        this.errorMessage.set(err.status === 404 ? 'SITE NOT FOUND' : 'FAILED TO LOAD');
+        this.errorMessage.set(err.status === 404 ? 'SITES.SITE_NOT_FOUND' : 'FAILED TO LOAD');
         this.currentSite.set(null);
         this.visibleLines.set([]);
         this.renderedHtml.set('');
@@ -253,13 +255,14 @@ export class SitesBrowserComponent implements OnInit, OnDestroy, AfterViewChecke
     this.errorMessage.set('');
   }
 
-  deleteSite(): void {
+ deleteSite(): void {
     const s = this.currentSite();
     if (!s) return;
-    if (!confirm(`Delete ${s.title}?`)) return;
+    const msg = this.translate.instant('SITES.CONFIRM_DELETE', { title: s.title });
+    if (!confirm(msg)) return;
     this.sitesService.delete(s.slug).subscribe({
       next: () => { this.goHome(); this.loadBookmarks(); },
-      error: () => this.errorMessage.set('FAILED TO DELETE')
+      error: () => this.errorMessage.set('SITES.FAILED_TO_DELETE')
     });
   }
 

@@ -1,0 +1,57 @@
+<div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
+  <a routerLink="/" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← DASHBOARD</a>
+  <h1 class="mb-4 text-2xl font-bold tracking-widest">MY PROFILE</h1>
+
+  @if (isLoading()) {
+    <p>LOADING...</p>
+  } @else if (errorMessage()) {
+    <p class="bbs-error">{{ errorMessage() }}</p>
+  } @else if (user(); as u) {
+    <div class="bbs-panel max-w-2xl space-y-4">
+      <dl class="space-y-1 text-sm">
+        <div><dt class="inline text-[var(--bbs-fg-dim)]">EMAIL: </dt><dd class="inline">{{ u.email }}</dd></div>
+        <div><dt class="inline text-[var(--bbs-fg-dim)]">ROLE: </dt><dd class="inline">{{ u.role }}</dd></div>
+        <div><dt class="inline text-[var(--bbs-fg-dim)]">CREATED: </dt><dd class="inline">{{ u.created_at | date:'medium' }}</dd></div>
+      </dl>
+
+      <div class="flex flex-wrap gap-2 border-t border-[var(--bbs-fg-dim)] pt-3">
+        <a [routerLink]="['/users', u.id]" class="bbs-button w-auto text-xs">VIEW PUBLIC PROFILE</a>
+        <a [routerLink]="['/users', u.id, 'profile']" class="bbs-button w-auto text-xs">EDIT CHARACTER PROFILE</a>
+      </div>
+
+      <!-- Voice reference -->
+      <section class="border-t border-[var(--bbs-fg-dim)] pt-3">
+        <h2 class="mb-2 font-bold tracking-widest">VOICE REFERENCE</h2>
+        <div class="space-y-2 max-w-md">
+          <input type="file" accept="audio/*" (change)="onVoiceFileChange($event)" class="bbs-input" />
+          <input [(ngModel)]="voiceName" placeholder="Name (my-voice)" class="bbs-input" />
+          @if (voiceError()) { <p class="bbs-error text-xs">{{ voiceError() }}</p> }
+          @if (voiceSuccess()) { <p class="text-xs">{{ voiceSuccess() }}</p> }
+          <button (click)="uploadVoice()" [disabled]="isUploadingVoice()" class="bbs-button w-auto text-xs">
+            {{ isUploadingVoice() ? 'UPLOADING...' : 'UPLOAD VOICE' }}
+          </button>
+        </div>
+      </section>
+
+      <!-- Смена пароля -->
+      <section class="border-t border-[var(--bbs-fg-dim)] pt-3">
+        <h2 class="mb-2 font-bold tracking-widest">CHANGE PASSWORD</h2>
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="space-y-2 max-w-md">
+          <input type="password" formControlName="new_password" placeholder="NEW PASSWORD (MIN 8)" class="bbs-input" />
+          @if (passwordForm.controls.new_password.touched && passwordForm.controls.new_password.invalid) {
+            <p class="bbs-error text-xs">PASSWORD MUST BE 8–128 CHARACTERS</p>
+          }
+          @if (passwordError()) { <p class="bbs-error text-xs">{{ passwordError() }}</p> }
+          @if (passwordSuccess()) { <p class="text-xs">{{ passwordSuccess() }}</p> }
+          <button type="submit" [disabled]="isSavingPassword()" class="bbs-button w-auto text-xs">
+            {{ isSavingPassword() ? 'SAVING...' : 'CHANGE PASSWORD' }}
+          </button>
+        </form>
+      </section>
+
+      <div class="border-t border-[var(--bbs-fg-dim)] pt-3">
+        <button (click)="logout()" class="bbs-button w-auto text-xs">LOGOUT</button>
+      </div>
+    </div>
+  }
+</div>

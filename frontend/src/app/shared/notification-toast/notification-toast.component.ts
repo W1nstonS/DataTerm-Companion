@@ -1,13 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { AppNotification } from '../../core/models/user.models';
 
 @Component({
   selector: 'app-notification-toast',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './notification-toast.component.html',
   styleUrl: './notification-toast.component.css'
 })

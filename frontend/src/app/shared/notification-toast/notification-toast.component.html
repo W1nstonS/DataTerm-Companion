@@ -4,10 +4,16 @@
       <div class="flex justify-between items-start gap-2">
         <div>
           <div class="text-xs text-[var(--bbs-fg-dim)]">
-            {{ n.kind === 'message' ? 'NEW MESSAGE' : 'SLOT UPDATED' }}
+            {{ (n.kind === 'message' ? 'NOTIFICATIONS.NEW_MESSAGE' : 'NOTIFICATIONS.SLOT_UPDATED') | translate }}
           </div>
-          <div class="font-bold">{{ n.title }}</div>
-          <div class="text-sm">{{ n.body }}</div>
+          <div class="font-bold">{{ n.title | translate }}</div>
+          <div class="text-sm">
+            @if (n.kind === 'slot') {
+              {{ n.body | translate }}
+            } @else {
+              {{ n.body }}
+            }
+          </div>
         </div>
         <button (click)="close(n.id, $event)" class="bbs-button w-auto px-1 py-0 text-xs">×</button>
       </div>

@@ -1,14 +1,14 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/auth/auth.service';
 
 interface AppTile {
-  label: string;
+  labelKey: string;
+  descKey: string;
   icon: string;
   route: string;
-  description: string;
 }
 
 @Component({
@@ -20,15 +20,16 @@ interface AppTile {
 })
 export class DashboardComponent implements OnInit {
   private auth = inject(AuthService);
+  private translate = inject(TranslateService);
 
   currentUser = this.auth.currentUser;
 
   apps: AppTile[] = [
-    { label: 'USERS',    icon: '👤', route: '/users',           description: 'Accounts & roles' },
-    { label: 'MESSAGES', icon: '✉',  route: '/messages',        description: 'Private messages' },
-    { label: 'SITES',    icon: '🌐', route: '/sites',           description: 'Mini-web browser' },
-    { label: 'FILES',    icon: '🔒', route: '/files',           description: 'Encrypt & decrypt' },
-    { label: 'VOICE',    icon: '🎙', route: '/voice-reference', description: 'Voice references' }
+    { labelKey: 'DASHBOARD.APPS.USERS',    descKey: 'DASHBOARD.APPS.USERS_DESC',    icon: '👤', route: '/users' },
+    { labelKey: 'DASHBOARD.APPS.MESSAGES', descKey: 'DASHBOARD.APPS.MESSAGES_DESC', icon: '✉',  route: '/messages' },
+    { labelKey: 'DASHBOARD.APPS.SITES',    descKey: 'DASHBOARD.APPS.SITES_DESC',    icon: '🌐', route: '/sites' },
+    { labelKey: 'DASHBOARD.APPS.FILES',    descKey: 'DASHBOARD.APPS.FILES_DESC',    icon: '🔒', route: '/files' },
+    // { labelKey: 'DASHBOARD.APPS.PROFILE',  descKey: 'DASHBOARD.APPS.PROFILE_DESC',  icon: '⚙',  route: '/me' }
   ];
 
   ngOnInit(): void {
@@ -38,7 +39,8 @@ export class DashboardComponent implements OnInit {
   }
 
   switchLang(lang: string): void {
-    // у вас уже есть TranslateService — оставьте вызов, если он нужен
+    this.translate.use(lang);
+    localStorage.setItem('lang', lang);
   }
 
   logout(): void {

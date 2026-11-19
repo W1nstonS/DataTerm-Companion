@@ -2,13 +2,14 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SitesService } from '../../../core/api/sites.service';
 import { MiniSiteRead } from '../../../core/models/user.models';
 
 @Component({
   selector: 'app-site-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './site-edit.component.html',
   styleUrl: './site-edit.component.css'
 })
@@ -16,6 +17,7 @@ export class SiteEditComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private sitesService = inject(SitesService);
+  private translate = inject(TranslateService);
 
   isEdit = signal(false);
   slug: string | null = null;
@@ -42,7 +44,7 @@ export class SiteEditComponent implements OnInit {
         },
         error: () => {
           this.isLoading.set(false);
-          this.errorMessage.set('Failed to load site');
+          this.errorMessage.set('SITES.FAILED_TO_LOAD');
         }
       });
     }
@@ -50,7 +52,7 @@ export class SiteEditComponent implements OnInit {
 
   save(): void {
     if (!this.address.trim() || !this.title.trim()) {
-      this.errorMessage.set('Address and title are required');
+      this.errorMessage.set('SITES.ADDRESS_AND_TITLE_REQUIRED');
       return;
     }
     this.isSaving.set(true);
@@ -63,7 +65,7 @@ export class SiteEditComponent implements OnInit {
         content_md: this.contentMd
       }).subscribe({
         next: (s) => this.router.navigate(['/sites', s.slug]),
-        error: (err) => { this.isSaving.set(false); this.errorMessage.set(err.error?.detail || 'Save failed'); }
+        error: () => { this.isSaving.set(false); this.errorMessage.set('SITES.FAILED_TO_SAVE'); }
       });
     } else {
       this.sitesService.create({
@@ -72,7 +74,7 @@ export class SiteEditComponent implements OnInit {
         content_md: this.contentMd
       }).subscribe({
         next: (s) => this.router.navigate(['/sites', s.slug]),
-        error: (err) => { this.isSaving.set(false); this.errorMessage.set(err.error?.detail || 'Create failed'); }
+        error: () => { this.isSaving.set(false); this.errorMessage.set('SITES.FAILED_TO_CREATE'); }
       });
     }
   }

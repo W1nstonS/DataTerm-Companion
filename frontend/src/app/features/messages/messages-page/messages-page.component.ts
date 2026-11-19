@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, Subscription, debounceTime } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MessagesService } from '../../../core/api/messages.service';
 import { UsersService } from '../../../core/api/users';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -19,7 +20,7 @@ import {
 @Component({
   selector: 'app-messages-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, BbsAudioPlayerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, BbsAudioPlayerComponent],
   templateUrl: './messages-page.component.html',
   styleUrl: './messages-page.component.css'
 })
@@ -34,38 +35,31 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
 
   @ViewChild('messagesContainer') private messagesContainer?: ElementRef<HTMLDivElement>;
 
-  // Список
   conversations = signal<ConversationListItem[]>([]);
   isLoadingList = signal(true);
   listError = signal('');
 
-  // Деталь
   selectedId = signal<number | null>(null);
   detail = signal<ConversationDetail | null>(null);
   isLoadingDetail = signal(false);
   detailError = signal('');
 
-  // GM
   users = signal<UserRead[]>([]);
   asUserId = signal<number | null>(null);
 
-  // Новый диалог
   showNewForm = signal(false);
   newEmail = '';
   newText = '';
   isCreating = signal(false);
   createError = signal('');
 
-  // Отправка
   newMessage = '';
   isSending = signal(false);
   generateVoice = false;
 
-  // Аудио
   audioUrls = signal<Record<number, string>>({});
   peerIsTyping = signal(false);
 
-  // Скролл
   showNewMessageButton = signal(false);
   private shouldScroll = false;
 
@@ -87,7 +81,6 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
       const as = this.route.snapshot.queryParamMap.get('as');
       if (as) this.asUserId.set(Number(as));
 
-      // реакция на смену queryParams (клик по уведомлению)
       this.subs.add(
         this.route.queryParamMap.subscribe(params => {
           const id = params.get('id');
@@ -103,28 +96,27 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
     if (this.shouldScroll && this.messagesContainer) {
       this.shouldScroll = false;
       const el = this.messagesContainer.nativeElement;
-      el.scrollTop = el.scrollHeight;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.scrollTop = el.scrollHeight;
+        });
+      });
     }
   }
 
-
-  // --- Скролл ---
   private isNearBottom(): boolean {
     const el = this.messagesContainer?.nativeElement;
     if (!el) return true;
-    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
-    // console.log('[isNearBottom]', { scrollHeight: el.scrollHeight, scrollTop: el.scrollTop, clientHeight: el.clientHeight, distance });
-    return distance < 200;
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 200;
   }
 
   scrollToBottom(): void {
     this.showNewMessageButton.set(false);
     const el = this.messagesContainer?.nativeElement;
     if (!el) {
-      this.shouldScroll = true; // контейнера ещё нет — отложим
+      this.shouldScroll = true;
       return;
     }
-    // скроллим сразу и ещё дважды с задержкой (аудио грузится асинхронно)
     el.scrollTop = el.scrollHeight;
     setTimeout(() => { el.scrollTop = el.scrollHeight; }, 100);
     setTimeout(() => { el.scrollTop = el.scrollHeight; }, 400);
@@ -134,7 +126,6 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
     if (this.isNearBottom()) this.showNewMessageButton.set(false);
   }
 
-  // --- WS ---
   private subscribeWs(): void {
     this.subs.add(this.ws.onNewMessage().subscribe(ev => {
       const isCurrent = ev.conversation_id === this.selectedId();
@@ -152,7 +143,6 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
 
       if (nearBottom) {
         this.scrollToBottom();
-        // повторный скролл, когда аудио загрузится и высота изменится
         setTimeout(() => this.scrollToBottom(), 400);
       } else {
         this.showNewMessageButton.set(true);
@@ -185,11 +175,10 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
     this.typingInput$.next();
   }
 
-  // --- Список ---
   private loadUsers(): void {
     this.usersService.list({ size: 100 }).subscribe({
       next: (res) => this.users.set(res.items),
-      error: () => this.listError.set('Failed to load users')
+      error: () => this.listError.set('MESSAGES.ERRORS.LOAD_USERS')
     });
   }
 
@@ -204,7 +193,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
     this.isLoadingList.set(true);
     this.messagesService.listUserConversationsAsGm(userId).subscribe({
       next: (list) => { this.conversations.set(list); this.isLoadingList.set(false); },
-      error: () => { this.listError.set('Failed to load conversations'); this.isLoadingList.set(false); }
+      error: () => { this.listError.set('MESSAGES.ERRORS.LOAD_CONVERSATIONS'); this.isLoadingList.set(false); }
     });
   }
 
@@ -212,7 +201,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
     this.isLoadingList.set(true);
     this.messagesService.listMyConversations().subscribe({
       next: (list) => { this.conversations.set(list); this.isLoadingList.set(false); },
-      error: () => { this.listError.set('Failed to load conversations'); this.isLoadingList.set(false); }
+      error: () => { this.listError.set('MESSAGES.ERRORS.LOAD_CONVERSATIONS'); this.isLoadingList.set(false); }
     });
   }
 
@@ -225,7 +214,6 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
     }
   }
 
-  // --- Диалог ---
   openConversation(id: number): void {
     this.selectedId.set(id);
     this.isLoadingDetail.set(true);
@@ -248,7 +236,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
       },
       error: (err: any) => {
         this.isLoadingDetail.set(false);
-        this.detailError.set(err.status === 403 ? 'Access denied' : 'Failed to load');
+        this.detailError.set(err.status === 403 ? 'MESSAGES.ERRORS.ACCESS_DENIED' : 'MESSAGES.ERRORS.LOAD_DETAIL');
       }
     });
   }
@@ -261,7 +249,6 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
     this.notifications.activeConversationId.set(null);
   }
 
-  // --- Новый диалог ---
   toggleNewForm(): void {
     this.showNewForm.update(v => !v);
     this.createError.set('');
@@ -271,7 +258,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
 
   createConversation(): void {
     if (!this.newEmail.trim() || !this.newText.trim()) {
-      this.createError.set('Email and message are required');
+      this.createError.set('MESSAGES.ERRORS.EMAIL_AND_MESSAGE_REQUIRED');
       return;
     }
     this.isCreating.set(true);
@@ -279,7 +266,11 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (this.isGameMaster()) {
       const as = this.asUserId();
-      if (!as) { this.createError.set('Select a user first'); this.isCreating.set(false); return; }
+      if (!as) {
+        this.createError.set('MESSAGES.ERRORS.SELECT_USER_FIRST');
+        this.isCreating.set(false);
+        return;
+      }
       this.messagesService.startConversationAsGm({
         as_user_id: as, target_email: this.newEmail, text: this.newText,
         generate_voice: this.generateVoice
@@ -292,7 +283,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
         },
         error: (err: any) => {
           this.isCreating.set(false);
-          this.createError.set(err.status === 404 ? 'User with this email not found' : (err.error?.detail || 'Failed to create'));
+          this.createError.set(err.status === 404 ? 'MESSAGES.ERRORS.USER_NOT_FOUND' : 'MESSAGES.ERRORS.FAILED_TO_CREATE');
         }
       });
     } else {
@@ -305,13 +296,12 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
         },
         error: (err: any) => {
           this.isCreating.set(false);
-          this.createError.set(err.status === 404 ? 'User with this email not found' : (err.error?.detail || 'Failed to create'));
+          this.createError.set(err.status === 404 ? 'MESSAGES.ERRORS.USER_NOT_FOUND' : 'MESSAGES.ERRORS.FAILED_TO_CREATE');
         }
       });
     }
   }
 
-  // --- Отправка ---
   send(): void {
     const id = this.selectedId();
     if (!id || !this.newMessage.trim()) return;
@@ -340,15 +330,14 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
       error: (err: any) => {
         this.isSending.set(false);
         if (err.status === 500 && typeof err.error?.detail === 'string' && err.error.detail.includes('CUDA out of memory')) {
-          this.detailError.set('Voice generation failed: not enough GPU memory. Try without voice.');
+          this.detailError.set('MESSAGES.ERRORS.VOICE_GPU');
         } else {
-          this.detailError.set(err.error?.detail || 'Failed to send');
+          this.detailError.set('MESSAGES.ERRORS.FAILED_TO_SEND');
         }
       }
     });
   }
 
-  // --- Аудио ---
   private loadAudioFor(messages: MessageRead[]): void {
     const current = this.audioUrls();
     const toLoad = messages.filter(m => m.audio_path && !current[m.id]);
@@ -375,8 +364,14 @@ export class MessagesPageComponent implements OnInit, OnDestroy, AfterViewChecke
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
-    this.notifications.activeConversationId.set(null);
     if (this.typingTimeout) clearTimeout(this.typingTimeout);
     Object.values(this.audioUrls()).forEach(url => URL.revokeObjectURL(url));
+    this.notifications.activeConversationId.set(null);
+  }
+  isMine(senderId: number | null): boolean {
+    const myId = this.isGameMaster() && this.asUserId()
+      ? this.asUserId()
+      : this.auth.currentUser()?.id;
+    return senderId === myId;
   }
 }

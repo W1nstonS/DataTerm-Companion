@@ -27,7 +27,7 @@ export class NotificationWatcherService implements OnDestroy {
 
       this.notifications.push({
         kind: 'message',
-        title: 'NEW MESSAGE',
+        title: 'NOTIFICATIONS.NEW_MESSAGE',
         body: ev.message.text || '(voice)',
         route: '/messages',
         queryParams: { id: ev.conversation_id }

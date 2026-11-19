@@ -1,23 +1,25 @@
 <div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
-  <a routerLink="/" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← DASHBOARD</a>
-  <h1 class="mb-4 text-2xl font-bold tracking-widest">ENCRYPTED FILES</h1>
+  <a routerLink="/" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">
+    {{ 'FILES.BACK_DASHBOARD' | translate }}
+  </a>
+  <h1 class="mb-4 text-2xl font-bold tracking-widest">{{ 'FILES.TITLE' | translate }}</h1>
 
   @if (isGameMaster()) {
     <section class="bbs-panel mb-6 max-w-md space-y-2">
-      <h2 class="font-bold tracking-widest">UPLOAD & ENCRYPT</h2>
+      <h2 class="font-bold tracking-widest">{{ 'FILES.UPLOAD_ENCRYPT' | translate }}</h2>
       <input type="file" (change)="onFileChange($event)" class="bbs-input" />
-      <label class="block text-sm text-[var(--bbs-fg-dim)]">DIFFICULTY</label>
+      <label class="block text-sm text-[var(--bbs-fg-dim)]">{{ 'FILES.DIFFICULTY' | translate }}</label>
       <input type="number" [(ngModel)]="difficulty" min="1" max="20" class="bbs-input" />
-      @if (uploadError()) { <p class="bbs-error">{{ uploadError() }}</p> }
+      @if (uploadError()) { <p class="bbs-error">{{ uploadError() | translate }}</p> }
       <button (click)="upload()" [disabled]="isUploading()" class="bbs-button w-auto">
-        {{ isUploading() ? 'UPLOADING...' : 'UPLOAD' }}
+        {{ (isUploading() ? 'FILES.UPLOADING' : 'FILES.UPLOAD') | translate }}
       </button>
     </section>
 
     <section class="max-w-2xl">
-      <h2 class="mb-2 font-bold tracking-widest">UPLOADED FILES</h2>
+      <h2 class="mb-2 font-bold tracking-widest">{{ 'FILES.UPLOADED_FILES' | translate }}</h2>
       @if (!uploaded().length) {
-        <p class="text-[var(--bbs-fg-dim)]">NO FILES UPLOADED YET</p>
+        <p class="text-[var(--bbs-fg-dim)]">{{ 'FILES.NO_FILES' | translate }}</p>
       } @else {
         <ul class="space-y-2">
           @for (f of uploaded(); track f.file_id) {
@@ -25,11 +27,17 @@
               <div class="flex justify-between items-center">
                 <div>
                   <strong>{{ f.original_name }}</strong>
-                  <span class="ml-2 text-sm text-[var(--bbs-fg-dim)]">id={{ f.file_id }}, difficulty={{ f.difficulty }}</span>
+                  <span class="ml-2 text-sm text-[var(--bbs-fg-dim)]">
+                    id={{ f.file_id }}, {{ 'FILES.DIFFICULTY' | translate }}={{ f.difficulty }}
+                  </span>
                 </div>
                 <div class="space-x-1">
-                  <button (click)="downloadEnc(f.file_id, f.original_name)" class="bbs-button w-auto text-xs">DOWNLOAD .ENC</button>
-                  <button (click)="decryptGm(f.file_id, f.original_name)" class="bbs-button w-auto text-xs">DECRYPT (GM)</button>
+                  <button (click)="downloadEnc(f.file_id, f.original_name)" class="bbs-button w-auto text-xs">
+                    {{ 'FILES.DOWNLOAD_ENC' | translate }}
+                  </button>
+                  <button (click)="decryptGm(f.file_id, f.original_name)" class="bbs-button w-auto text-xs">
+                    {{ 'FILES.DECRYPT_GM' | translate }}
+                  </button>
                 </div>
               </div>
             </li>
@@ -39,33 +47,37 @@
     </section>
   } @else {
     <section class="bbs-panel max-w-md space-y-2">
-      <h2 class="font-bold tracking-widest">DECRYPT FILE</h2>
+      <h2 class="font-bold tracking-widest">{{ 'FILES.DECRYPT_FILE' | translate }}</h2>
       <input type="file" (change)="onEncChange($event)" class="bbs-input" />
 
       <div class="space-y-1 text-sm">
         <label class="flex items-center gap-2">
-          <input type="radio" name="mode" value="auto" [(ngModel)]="mode" /> AUTO
+          <input type="radio" name="mode" value="auto" [(ngModel)]="mode" />
+          {{ 'FILES.MODE_AUTO' | translate }}
         </label>
         <label class="flex items-center gap-2">
-          <input type="radio" name="mode" value="manual" [(ngModel)]="mode" /> MANUAL
+          <input type="radio" name="mode" value="manual" [(ngModel)]="mode" />
+          {{ 'FILES.MODE_MANUAL' | translate }}
         </label>
       </div>
 
       @if (mode === 'manual') {
-        <label class="block text-sm text-[var(--bbs-fg-dim)]">ROLL RESULT</label>
+        <label class="block text-sm text-[var(--bbs-fg-dim)]">{{ 'FILES.ROLL_RESULT' | translate }}</label>
         <input type="number" [(ngModel)]="rollResult" class="bbs-input" />
       }
 
-      @if (decryptError()) { <p class="bbs-error">{{ decryptError() }}</p> }
+      @if (decryptError()) { <p class="bbs-error">{{ decryptError() | translate }}</p> }
 
       <button (click)="decrypt()" [disabled]="isDecrypting()" class="bbs-button w-auto">
-        {{ isDecrypting() ? 'DECRYPTING...' : 'DECRYPT' }}
+        {{ (isDecrypting() ? 'FILES.DECRYPTING' : 'FILES.DECRYPT') | translate }}
       </button>
 
       @if (decryptedUrl(); as url) {
         <div class="mt-2">
-          <p class="mb-1 text-sm text-[var(--bbs-fg-dim)]">RESULT:</p>
-          <a [href]="url" [download]="decryptedName()" class="text-[var(--bbs-accent)] underline">DOWNLOAD {{ decryptedName() }}</a>
+          <p class="mb-1 text-sm text-[var(--bbs-fg-dim)]">{{ 'FILES.RESULT' | translate }}:</p>
+          <a [href]="url" [download]="decryptedName()" class="text-[var(--bbs-accent)] underline">
+            {{ 'FILES.DOWNLOAD' | translate:{ name: decryptedName() } }}
+          </a>
         </div>
       }
     </section>

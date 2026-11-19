@@ -10,6 +10,7 @@ export const routes: Routes = [
   { path: 'users/:id/dossier', canActivate: [authGuard], loadComponent: () => import('./features/accounts/user-dossier.component/user-dossier.component').then(m => m.UserDossierComponent) },
   { path: 'users/:id', canActivate: [authGuard], loadComponent: () => import('./features/accounts/user-detail.component/user-detail.component').then(m => m.UserDetailComponent) },
   { path: 'users', canActivate: [authGuard], loadComponent: () => import('./features/accounts/user-list/user-list').then(m => m.UserListComponent) },
+  { path: 'me', canActivate: [authGuard], loadComponent: () => import('./features/accounts/my-profile/my-profile.component').then(m => m.MyProfileComponent) },
   { path: 'messages', canActivate: [authGuard], loadComponent: () => import('./features/messages/messages-page/messages-page.component').then(m => m.MessagesPageComponent) },
   { path: 'messages/:id', canActivate: [authGuard], loadComponent: () => import('./features/messages/conversation-detail/conversation-detail.component').then(m => m.ConversationDetailComponent) },
   { path: 'voice-reference', canActivate: [authGuard], loadComponent: () => import('./features/accounts/voice-reference/voice-reference.component').then(m => m.VoiceReferenceComponent) },

@@ -76,4 +76,8 @@ export class UsersService {
     fd.append('name', name);
     return this.http.post<void>(`/api/accounts/users/${userId}/voice-reference`, fd);
   }
+
+  getMe(): Observable<UserRead> {
+    return this.http.get<UserRead>('/api/accounts/me');
+  }
 }

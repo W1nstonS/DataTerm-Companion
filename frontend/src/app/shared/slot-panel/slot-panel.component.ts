@@ -52,8 +52,8 @@ export class SlotPanelComponent implements OnInit, OnDestroy {
           this.payload.set(this.normalizePayload(ev.payload));
           this.notifications.push({
             kind: 'slot',
-            title: 'ACTIVE SLOT UPDATED',
-            body: 'Your active slot has been updated.'
+            title: 'NOTIFICATIONS.SLOT_UPDATED',
+            body: 'NOTIFICATIONS.SLOT_UPDATED_BODY'
           });
           if (!this.isOpen()) this.isOpen.set(true);
         }
@@ -106,8 +106,8 @@ export class SlotPanelComponent implements OnInit, OnDestroy {
           this.payload.set(next);
           this.notifications.push({
             kind: 'slot',
-            title: 'ACTIVE SLOT UPDATED',
-            body: 'Your active slot has been updated.'
+            title: 'NOTIFICATIONS.SLOT_UPDATED',
+            body: 'NOTIFICATIONS.SLOT_UPDATED_BODY'
           });
         }
       },

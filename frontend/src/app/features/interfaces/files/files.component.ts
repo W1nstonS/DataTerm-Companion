@@ -1,19 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { InterfacesService } from '../../../core/api/interfaces.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { FileUploadResponse } from '../../../core/models/user.models';
 import { RouterLink } from '@angular/router';
 
-interface UploadedFile extends FileUploadResponse {
-  // локальная запись
-}
+interface UploadedFile extends FileUploadResponse {}
 
 @Component({
   selector: 'app-files',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, TranslatePipe, RouterLink],
   templateUrl: './files.component.html',
   styleUrl: './files.component.css'
 })
@@ -39,14 +38,13 @@ export class FilesComponent {
 
   isGameMaster = () => this.auth.currentUser()?.role === 'game_master';
 
-  // --- GM ---
   onFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.selectedFile = input.files?.[0] ?? null;
   }
 
   upload(): void {
-    if (!this.selectedFile) { this.uploadError.set('Select a file'); return; }
+    if (!this.selectedFile) { this.uploadError.set('FILES.SELECT_FILE'); return; }
     this.isUploading.set(true);
     this.uploadError.set('');
     this.interfaces.uploadAndEncrypt(this.selectedFile, this.difficulty).subscribe({
@@ -55,9 +53,9 @@ export class FilesComponent {
         this.isUploading.set(false);
         this.selectedFile = null;
       },
-      error: (err) => {
+      error: () => {
         this.isUploading.set(false);
-        this.uploadError.set(err.error?.detail || 'Upload failed');
+        this.uploadError.set('FILES.UPLOAD_FAILED');
       }
     });
   }
@@ -65,25 +63,24 @@ export class FilesComponent {
   downloadEnc(fileId: number, originalName: string): void {
     this.interfaces.downloadEncrypted(fileId).subscribe({
       next: (blob) => this.saveBlob(blob, `${originalName}.enc`),
-      error: () => this.uploadError.set('Download failed')
+      error: () => this.uploadError.set('FILES.DOWNLOAD_FAILED')
     });
   }
 
   decryptGm(fileId: number, originalName: string): void {
     this.interfaces.decryptAsGm(fileId).subscribe({
       next: (blob) => this.saveBlob(blob, originalName),
-      error: () => this.uploadError.set('Decrypt failed')
+      error: () => this.uploadError.set('FILES.DECRYPT_FAILED')
     });
   }
 
-  // --- Игрок ---
   onEncChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.encFile = input.files?.[0] ?? null;
   }
 
   decrypt(): void {
-    if (!this.encFile) { this.decryptError.set('Select .enc file'); return; }
+    if (!this.encFile) { this.decryptError.set('FILES.SELECT_ENC'); return; }
     this.isDecrypting.set(true);
     this.decryptError.set('');
     if (this.decryptedUrl()) {
@@ -102,9 +99,9 @@ export class FilesComponent {
         this.decryptedName.set(this.encFile!.name.replace(/\.enc$/, '') || 'decrypted');
         this.isDecrypting.set(false);
       },
-      error: (err) => {
+      error: () => {
         this.isDecrypting.set(false);
-        this.decryptError.set(err.error?.detail || 'Decrypt failed');
+        this.decryptError.set('FILES.DECRYPT_FAILED');
       }
     });
   }

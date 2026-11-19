@@ -1,31 +1,35 @@
 <div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-6 text-[var(--bbs-fg)]">
-  <a routerLink="/sites" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← SITES</a>
+  <a routerLink="/sites" class="mb-4 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">
+    {{ 'SITES.BACK_SITES' | translate }}
+  </a>
 
   @if (isLoading()) {
-    <p>LOADING...</p>
+    <p>{{ 'SITES.LOADING' | translate }}</p>
   } @else {
-    <h1 class="mb-4 text-2xl font-bold tracking-widest">{{ isEdit() ? 'EDIT SITE' : 'NEW SITE' }}</h1>
+    <h1 class="mb-4 text-2xl font-bold tracking-widest">
+      {{ (isEdit() ? 'SITES.EDIT_SITE' : 'SITES.NEW_SITE') | translate }}
+    </h1>
 
     <div class="grid max-w-5xl gap-4 md:grid-cols-2">
       <div class="bbs-panel space-y-2">
-        <label class="block text-sm text-[var(--bbs-fg-dim)]">ADDRESS</label>
+        <label class="block text-sm text-[var(--bbs-fg-dim)]">{{ 'SITES.ADDRESS' | translate }}</label>
         <input [(ngModel)]="address" class="bbs-input" />
 
-        <label class="block text-sm text-[var(--bbs-fg-dim)]">TITLE</label>
+        <label class="block text-sm text-[var(--bbs-fg-dim)]">{{ 'SITES.TITLE' | translate }}</label>
         <input [(ngModel)]="title" class="bbs-input" />
 
-        <label class="block text-sm text-[var(--bbs-fg-dim)]">CONTENT (MARKDOWN)</label>
+        <label class="block text-sm text-[var(--bbs-fg-dim)]">{{ 'SITES.CONTENT_MD' | translate }}</label>
         <textarea [(ngModel)]="contentMd" rows="20" class="bbs-input font-mono text-sm"></textarea>
 
-        @if (errorMessage()) { <p class="bbs-error">{{ errorMessage() }}</p> }
+        @if (errorMessage()) { <p class="bbs-error">{{ errorMessage() | translate }}</p> }
 
         <button (click)="save()" [disabled]="isSaving()" class="bbs-button w-auto">
-          {{ isSaving() ? 'SAVING...' : 'SAVE' }}
+          {{ (isSaving() ? 'SITES.SAVING' : 'SITES.SAVE') | translate }}
         </button>
       </div>
 
       <div>
-        <p class="mb-2 text-sm text-[var(--bbs-fg-dim)]">PREVIEW (RAW)</p>
+        <p class="mb-2 text-sm text-[var(--bbs-fg-dim)]">{{ 'SITES.PREVIEW_RAW' | translate }}</p>
         <pre class="bbs-panel max-h-[600px] overflow-auto whitespace-pre-wrap text-sm">{{ contentMd }}</pre>
       </div>
     </div>

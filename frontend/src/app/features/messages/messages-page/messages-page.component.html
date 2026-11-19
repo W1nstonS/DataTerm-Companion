@@ -1,11 +1,13 @@
 <div class="bbs-crt min-h-screen bg-[var(--bbs-bg)] p-4 text-[var(--bbs-fg)]">
-  <a routerLink="/" class="mb-2 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">← DASHBOARD</a>
+  <a routerLink="/" class="mb-2 inline-block text-[var(--bbs-fg-dim)] hover:text-[var(--bbs-fg)]">
+    {{ 'MESSAGES.BACK_DASHBOARD' | translate }}
+  </a>
 
   @if (isGameMaster()) {
     <div class="mb-4">
-      <label class="mr-2 text-[var(--bbs-fg-dim)]">VIEW AS USER:</label>
+      <label class="mr-2 text-[var(--bbs-fg-dim)]">{{ 'MESSAGES.VIEW_AS_USER' | translate }}</label>
       <select (change)="onSelectAsUser(+$any($event.target).value)" class="bbs-input max-w-xs">
-        <option value="">— SELECT USER —</option>
+        <option value="">{{ 'MESSAGES.SELECT_USER' | translate }}</option>
         @for (u of users(); track u.id) {
           <option [value]="u.id">{{ u.email }} ({{ u.role }})</option>
         }
@@ -14,40 +16,41 @@
   }
 
   <div class="messages-layout">
-    <!-- Список -->
     <aside class="bbs-panel messages-list" [class.hidden-mobile]="selectedId()">
       <div class="mb-3 flex items-center justify-between">
-        <h2 class="font-bold tracking-widest">CONVERSATIONS</h2>
+        <h2 class="font-bold tracking-widest">{{ 'MESSAGES.CONVERSATIONS' | translate }}</h2>
         <button (click)="toggleNewForm()"
                 [disabled]="isGameMaster() && !asUserId()"
                 class="bbs-button w-auto text-xs">
-          {{ showNewForm() ? 'CANCEL' : '+ NEW' }}
+          {{ (showNewForm() ? 'MESSAGES.CANCEL' : 'MESSAGES.NEW') | translate }}
         </button>
       </div>
 
       @if (showNewForm()) {
         <form (ngSubmit)="createConversation()" class="mb-4 space-y-2 border border-[var(--bbs-fg-dim)] p-2">
-          <input [(ngModel)]="newEmail" name="newEmail" type="email" placeholder="Recipient email" class="bbs-input" />
-          <textarea [(ngModel)]="newText" name="newText" rows="2" placeholder="First message" class="bbs-input"></textarea>
+          <input [(ngModel)]="newEmail" name="newEmail" type="email"
+                 [placeholder]="'MESSAGES.RECIPIENT_EMAIL' | translate" class="bbs-input" />
+          <textarea [(ngModel)]="newText" name="newText" rows="2"
+                    [placeholder]="'MESSAGES.FIRST_MESSAGE' | translate" class="bbs-input"></textarea>
           @if (isGameMaster()) {
             <label class="flex items-center gap-2 text-xs">
               <input type="checkbox" [(ngModel)]="generateVoice" name="generateVoice" />
-              GENERATE VOICE
+              {{ 'MESSAGES.GENERATE_VOICE' | translate }}
             </label>
           }
-          @if (createError()) { <p class="bbs-error text-xs">{{ createError() }}</p> }
+          @if (createError()) { <p class="bbs-error text-xs">{{ createError() | translate }}</p> }
           <button type="submit" [disabled]="isCreating()" class="bbs-button text-xs">
-            {{ isCreating() ? '...' : 'SEND' }}
+            {{ (isCreating() ? 'MESSAGES.CREATING' : 'MESSAGES.SEND') | translate }}
           </button>
         </form>
       }
 
       @if (isLoadingList()) {
-        <p class="text-sm">LOADING...</p>
+        <p class="text-sm">{{ 'MESSAGES.LOADING' | translate }}</p>
       } @else if (listError()) {
-        <p class="bbs-error text-sm">{{ listError() }}</p>
+        <p class="bbs-error text-sm">{{ listError() | translate }}</p>
       } @else if (!conversations().length) {
-        <p class="text-sm text-[var(--bbs-fg-dim)]">NO CONVERSATIONS</p>
+        <p class="text-sm text-[var(--bbs-fg-dim)]">{{ 'MESSAGES.NO_CONVERSATIONS' | translate }}</p>
       } @else {
         <ul class="space-y-1">
           @for (c of conversations(); track c.id) {
@@ -67,38 +70,40 @@
       }
     </aside>
 
-    <!-- Деталь -->
     <section class="bbs-panel messages-detail" [class.hidden-mobile]="!selectedId()">
       @if (!selectedId()) {
-        <p class="text-[var(--bbs-fg-dim)]">SELECT A CONVERSATION</p>
+        <p class="text-[var(--bbs-fg-dim)]">{{ 'MESSAGES.SELECT_CONVERSATION' | translate }}</p>
       } @else {
-        <button (click)="backToList()" class="bbs-button w-auto text-xs mb-2 mobile-only">← BACK</button>
+        <button (click)="backToList()" class="bbs-button w-auto text-xs mb-2 mobile-only">
+          {{ 'MESSAGES.BACK' | translate }}
+        </button>
 
         @if (isLoadingDetail()) {
-          <p>LOADING...</p>
+          <p>{{ 'MESSAGES.LOADING' | translate }}</p>
         } @else if (detailError()) {
-          <p class="bbs-error">{{ detailError() }}</p>
+          <p class="bbs-error">{{ detailError() | translate }}</p>
         } @else if (detail(); as d) {
           <div class="mb-2 border-b border-[var(--bbs-fg-dim)] pb-2">
             <h2 class="font-bold">{{ d.peer_display_name || d.peer_email }}</h2>
             <p class="text-xs text-[var(--bbs-fg-dim)] h-4">
-              @if (peerIsTyping()) { TYPING... }
+              @if (peerIsTyping()) { {{ 'MESSAGES.TYPING' | translate }} }
             </p>
           </div>
 
           <div class="messages-scroll-wrap">
-            <div #messagesContainer (scroll)="onScroll()"
-                 class="messages-scroll bbs-scroll">
+            <div #messagesContainer (scroll)="onScroll()" class="messages-scroll bbs-scroll">
               @for (m of d.messages; track m.id) {
                 <div class="message-item p-2 border border-[var(--bbs-fg-dim)]"
-                     [class.bg-[#001a00]]="senderLabel(m.sender_id) === 'You'">
+                    [class.bg-[#001a00]]="isMine(m.sender_id)"
+                    [class.message-mine]="isMine(m.sender_id)"
+                    [class.message-theirs]="!isMine(m.sender_id)">
                   <div class="text-xs text-[var(--bbs-fg-dim)]">{{ senderLabel(m.sender_id) }}</div>
 
                   @if (m.audio_path) {
                     @if (audioUrls()[m.id]; as url) {
                       <app-bbs-audio-player [src]="url" [transcript]="m.text"></app-bbs-audio-player>
                     } @else {
-                      <p class="text-xs text-[var(--bbs-fg-dim)]">LOADING AUDIO...</p>
+                      <p class="text-xs text-[var(--bbs-fg-dim)]">{{ 'MESSAGES.LOADING_AUDIO' | translate }}</p>
                     }
                   } @else {
                     <p class="message-text">{{ m.text || '—' }}</p>
@@ -111,7 +116,7 @@
 
             @if (showNewMessageButton()) {
               <button (click)="scrollToBottom()" class="new-message-btn bbs-button w-auto text-xs">
-                ▼ NEW MESSAGE
+                {{ 'MESSAGES.NEW_MESSAGE_BUTTON' | translate }}
               </button>
             }
           </div>
@@ -119,14 +124,15 @@
           <div class="mt-2 space-y-1 border-t border-[var(--bbs-fg-dim)] pt-2">
             <textarea [(ngModel)]="newMessage" (input)="onInputChange()"
                       (keydown.control.enter)="send()"
-                      rows="2" placeholder="Message..." class="bbs-input"></textarea>
+                      rows="2" [placeholder]="'MESSAGES.MESSAGE_PLACEHOLDER' | translate"
+                      class="bbs-input"></textarea>
             <div class="flex items-center justify-between">
               <label class="flex items-center gap-2 text-xs">
                 <input type="checkbox" [(ngModel)]="generateVoice" />
-                GENERATE VOICE
+                {{ 'MESSAGES.GENERATE_VOICE' | translate }}
               </label>
               <button (click)="send()" [disabled]="isSending() || !newMessage.trim()" class="bbs-button w-auto text-xs">
-                {{ isSending() ? 'SENDING...' : 'SEND' }}
+                {{ (isSending() ? 'MESSAGES.SENDING' : 'MESSAGES.SEND') | translate }}
               </button>
             </div>
           </div>

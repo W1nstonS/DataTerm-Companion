@@ -6,11 +6,12 @@ import DOMPurify from 'dompurify';
 import { SitesService } from '../../../core/api/sites.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MiniSiteRead } from '../../../core/models/user.models';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-site-view',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './site-view.component.html',
   styleUrl: './site-view.component.css'
 })
@@ -19,6 +20,7 @@ export class SiteViewComponent implements OnInit {
   private router = inject(Router);
   private sitesService = inject(SitesService);
   private auth = inject(AuthService);
+  private translate = inject(TranslateService)
 
   site = signal<MiniSiteRead | null>(null);
   html = signal<string>('');
@@ -41,7 +43,7 @@ export class SiteViewComponent implements OnInit {
         },
         error: (err) => {
           this.isLoading.set(false);
-          this.errorMessage.set(err.status === 404 ? 'Site not found' : 'Failed to load site');
+          this.errorMessage.set(err.status === 404 ? 'SITES.SITE_NOT_FOUND' : 'Failed to load site');
         }
       });
     });
@@ -50,10 +52,10 @@ export class SiteViewComponent implements OnInit {
   deleteSite(): void {
     const s = this.site();
     if (!s) return;
-    if (!confirm(`Delete ${s.title}?`)) return;
+    if (!confirm(`SITES.CONFIRM_DELETE ${s.title}?`)) return;
     this.sitesService.delete(s.slug).subscribe({
       next: () => this.router.navigate(['/sites']),
-      error: () => this.errorMessage.set('Failed to delete')
+      error: () => this.errorMessage.set('SITES.FAILED_TO_DELETE')
     });
   }
 }
